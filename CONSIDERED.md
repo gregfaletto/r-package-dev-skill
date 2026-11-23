@@ -97,3 +97,14 @@ Set aside because nothing in the skill greps or lists those lines, and nothing i
 either.
 
 - 2026-11-06, gregfaletto/r-package-dev-skill#2
+
+## Simulating a missing package
+
+Add a lesson beside lesson 32 saying to simulate a missing package by taking it off the library
+path rather than making its load fail, and have the plan and post-execution reviewers ask how
+packages were hidden. On CRAN, testthat 3.3.0 and later skip a test that errors because a
+package is missing, but not one whose load was made to fail. Set aside because the difference
+changed no decision in PR #557, and `execplan.md` already requires a guard on every test that
+uses a `Suggests:` package, so a test that would skip on CRAN needs one either way.
+
+- 2026-11-22, gregfaletto/r-package-dev-skill#4
