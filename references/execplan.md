@@ -510,6 +510,12 @@ would have caught the defect that shipped.
 
         grep -rniE "out of scope|follow-?up|defer|future PR|future RFC|back burner|pre-?existing|already (there|present)|not (mine|ours|this PR)" .plans/<branch>/
 
+    **Look for an open issue before filing.** Search the open issues for each file, function
+    or test the item names, with `gh issue list --state open --search "<name>"`. If one
+    already covers the item, comment there instead, and the comment is the item's (a). One
+    review round's finding was drafted, reviewed twice and filed while an open issue had
+    tracked the same test for six weeks, down to the same 0.933 coverage figure.
+
     **"Pre-existing" is a disposition, not an exemption.** It is the most dangerous phrase in
     this list because it does not read as a deferral — it reads as a *resolution*, so it leaves
     the cycle without ever entering the sweep. The first cycle to observe a pre-existing defect

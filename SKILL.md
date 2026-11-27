@@ -246,7 +246,8 @@ from memory — these are the ones this step turns on:
 - **Disposition sweep** (criterion 14). Every item flagged out-of-scope gets **exactly one**
   of: **(a)** file an issue, **(b)** don't defer — do it now or in a *named* upcoming PR,
   **(c)** drop with reasoning. No fourth, limbo option. Captured in the PR description **and**
-  a separate chat message, so the maintainer can override per item.
+  a separate chat message, so the maintainer can override per item. Before filing under (a),
+  run the tracker search criterion 14 describes.
 - **Unanswered-question sweep** (criterion 20). Every question you put to the maintainer
   carries a dated disposition by now, and the ones ending unanswered go in the same chat
   message as the disposition sweep.

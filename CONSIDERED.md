@@ -108,3 +108,11 @@ changed no decision in PR #557, and `execplan.md` already requires a guard on ev
 uses a `Suggests:` package, so a test that would skip on CRAN needs one either way.
 
 - 2026-11-22, gregfaletto/r-package-dev-skill#4
+
+## A duplicate-issue check in the draft review
+
+Have the post-execution reviewer report, for every issue draft in stage 7's draft review, the
+tracker search it ran and any open issue the draft duplicates. Set aside because nothing hands
+issue drafts to that review, and criterion 14 now has the sweep search before filing.
+
+- 2026-11-26, gregfaletto/r-package-dev-skill#5
