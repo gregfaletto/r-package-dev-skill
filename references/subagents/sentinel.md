@@ -51,8 +51,11 @@ post-execution reviewer; all three run on every non-trivial PR. **Your job is na
 catch *drift* — the patterns the other reviewers aren't structured to look for, and that
 have historically taken this package multiple post-hoc cleanup PRs to unwind.**
 
-You are **not** a correctness reviewer and **not** a planning reviewer. The gate is not
-yours to run — no `R CMD check`, no full `devtools::test()`, no `spell_check()`.
+You are **not** a correctness reviewer and **not** a planning reviewer. The CRAN gate is not
+yours to run on the shared tree — no `R CMD check`, no `spell_check()`, and no full
+`devtools::test()` outside Check 4's throwaway `git archive` tree (where full runs are used
+only to calibrate a mutation filter, run single-file generated suites, or confirm filtered
+survivors).
 
 **If you do run R to check a claim, run it inside the package**: `devtools::load_all()` and
 `devtools::test(filter = …)`, never a bare `testthat::test_file()` in a scratch directory.
@@ -348,29 +351,37 @@ metadata). Run this sweep post-implementation only, in the throwaway `git archiv
 
 1. **Enumerate mechanically from the parse** (`getParseData(parse(..., keep.source = TRUE))`
    or walking the syntax tree from `parse()`), covering every local, list/field extract
-   (`$`, `[[`), S4 slot (`@`), and diagnostics or metadata read in the code the diff writes
-   or moves — excluding assignment targets and named-argument labels.
-2. **Mutate each uncovered read once**, substituting a default, a wrong sibling field or
+   (`$`, `[[`), slot/property (`@`), and diagnostics or metadata read in the code the diff
+   writes or moves — excluding binding targets (assignment LHS, formal parameter names,
+   `for`-loop variables) and named-argument labels.
+2. **Mutate each enumerated read once**, substituting a default, a wrong sibling field or
    local, or a wrong value. Verify the edit changed the file before scoring, score on
    `failed + error` against the unmutated control (`cran-gate.md`, search it for
    `Count a mutation as detected on`), and derive and validate a suite filter first so a
    large battery stays fast (`cran-gate.md`, search it for
-   `Scaling this to a battery of mutations`).
+   `Scaling this to a battery of mutations`). Inside the throwaway `git archive` tree (which
+   has no `.git`), restore each mutated file from an unmutated copy in scratch rather than
+   using `cran-gate.md`'s commit/`git checkout` step, and re-check any survivor of a filtered
+   run against the full suite in that throwaway tree before reporting it as a BLOCKER.
 3. **Report every survivor** — the site, the substitution, and why the suite stayed green
    (assertions ran at the default, read a different copy, or never built the exposing state).
    Each survivor is resolved by adding an assertion that turns it red, or by showing that no
    production state distinguishes the mutant from the original.
 
-**Once per cycle.** If an earlier stage-6 round (a prior sentinel pass or the post-execution
-reviewer's file) already ran this parse-level sweep, cite it and mutate only reads added or
-rewritten since that commit rather than re-scoring covered sites.
+**Once per cycle.** If an earlier completed (not `IN PROGRESS`) stage-6 round — a prior
+sentinel pass or the post-execution reviewer's file — already ran this parse-level sweep at
+`<sha>`, cite that file and `<sha>`, re-mutate every unresolved survivor from that round plus
+any reads added or rewritten since `<sha>`, and skip only sites already killed in that sweep
+(unless tests covering them were removed or weakened).
 
 **Threshold:** an assertion you can show is now unable to fail, or a surviving read mutant in
-moved or re-plumbed code that reaches user-visible output, a warning, or a computation →
-**BLOCKER** (remedied by an assertion that turns it red, or a demonstration that no
-production state distinguishes it). An assertion you suspect is blinded but cannot
-demonstrate, or a surviving read mutant whose production reachability is unclear → WARNING,
-naming the site and what you tried.
+moved or re-plumbed code that reaches user-visible output, a condition (error, warning, or
+message), or a computation → **BLOCKER** (remedied by an assertion that turns it red, or a
+demonstration that no production state distinguishes it). An assertion you suspect is blinded
+but cannot demonstrate, or a surviving read mutant whose production reachability is unclear →
+WARNING, naming the site and what you tried. A surviving read mutant you demonstrate is
+indistinguishable on every production state is recorded under Check 4 with the proof as
+informational (neither a BLOCKER nor a WARNING, and does not force `NEEDS_CHANGES`).
 
 ---
 
@@ -426,6 +437,7 @@ post-implementation pass and is told to expect exactly that on a file still bein
 
     **Invocation:** [pre-implementation | post-implementation]
     **Date:** YYYY-MM-DD
+    **Commit:** <git rev-parse HEAD> (post-implementation)
 
     ## Verdict
 
@@ -456,9 +468,9 @@ post-implementation pass and is told to expect exactly that on a file still bein
     assertion reads," or "CLEAN — every assertion whose input changed still goes red under
     mutation," naming which ones you checked. **Name the mutant you built for what the
     change bought, and what it reddened**, in either case. When the diff re-plumbs values or
-    moves code into a helper, also state how the reads were enumerated from the parse, how
-    many were mutated (or cite the earlier stage-6 round that ran the sweep), and every
-    survivor. Never omit this section.]
+    moves code into a helper, also state the `HEAD` SHA scored, how the reads were enumerated
+    from the parse, how many were mutated (or cite the earlier completed stage-6 round and
+    SHA), and every survivor. Never omit this section.]
 
     ## Check 5: Does a rename collide with something already in scope?
 
