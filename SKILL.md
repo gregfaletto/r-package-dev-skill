@@ -286,7 +286,10 @@ ordering, and oldrel syntax failures surface. Triage any red explicitly as *your
 *a known-flaky job*, or *pre-existing breakage on the base branch* — see
 [references/cran-gate.md](references/cran-gate.md#continuous-integration).
 
-Then hand off per the profile's **Governance** field.
+Then hand off per the profile's **Governance** field. **Do not tell the maintainer that a
+posted review will wake this session automatically** — harness PR monitors can miss comments
+posted from the maintainer's own account (see
+[references/harness-notes.md](references/harness-notes.md#known-harness-bugs--dated-verify-before-acting)).
 
 ### 8. Answer the maintainer's review round
 
@@ -294,6 +297,9 @@ Under the default `solo-maintainer-reviews` the handoff is not the end: comments
 changes land on nearly every non-trivial PR, and the commits that answer them are written
 *after* every review pass in this cycle has already run. Work them on the same branch:
 
+- **Fetch the PR's comments directly when the maintainer returns to the PR** — run
+  `gh pr view <n> --comments` (and `gh pr view <n> --json comments,reviews` for formal
+  reviews) rather than assuming your harness delivered every comment.
 - **Address the comments there** — one commit per point, and say what you did on each thread,
   including the ones you are disagreeing with and why, in the form
   [§ Public text](references/git-and-pr.md#public-text) gives. Never a new branch, never a
