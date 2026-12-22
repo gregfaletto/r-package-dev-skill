@@ -17,14 +17,6 @@ it, and sweeping seeds is expensive.
 
 - 2026-10-01, PR #493
 
-## "Executable lines" in stage 8's fresh-pass bar
-
-Replace "anything under `R/` … `tests/`" in SKILL.md stage 8 with "any change to an executable
-line under `R/` or `tests/`". Set aside because both #493 sessions already read it that way,
-and the prose commits that went unreviewed now get stage 7's draft review before the push.
-
-- 2026-10-01, PR #493
-
 ## A reviewer session's own folder
 
 Have a second session that reviews an open PR write into `.plans/<branch>/` as the next `_v#`,
@@ -62,14 +54,6 @@ rules, #493 added far fewer comment lines per line of code than #482 or #487.
 Trim the living-document sections, or the rule to add a revision note, so `plan.md` stays
 smaller. Set aside because the plan was about a tenth of the subagents' tokens in #493, and its
 living sections are what let the cycle recover after an interruption.
-
-- 2026-10-01, PR #493
-
-## Older claims to follow-up issues
-
-When a PR's review finds false claims in older text the PR touched, file them as issues instead
-of fixing them in the PR. Set aside because fixing them shrinks the backlog, the PR had made
-several of them false, and the fixes were cheap.
 
 - 2026-10-01, PR #493
 

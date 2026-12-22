@@ -179,10 +179,10 @@ its whole file at the end loses every measurement it made if it is killed mid-ru
 limit, a timeout, or a crash — and partial findings someone can read beat a clean slate. The
 header is also how a later reader tells an incomplete pass from a pass that found little.
 
-Use the same structure as the post-execution reviewer: opening verdict, blockers,
-streamlining, robustness/clarity, verifications performed, what you did NOT verify, action
-items in priority order. Report no cosmetic items, for the reason `post-exec-reviewer.md`
-§ "Severity classification" gives.
+Use the same structure as the post-execution reviewer: opening verdict, blocking issues,
+non-blocking streamlining/clarity, pre-existing, verifications performed, what you did NOT
+verify, action items in priority order. Report no cosmetic items, for the reason
+`post-exec-reviewer.md` § "Severity classification" gives.
 
 ## The loop after you
 
@@ -203,17 +203,19 @@ disposition sweep, which greps this folder. New empirical findings you contribut
 helper already exists at `R/utility.R::foo`" — go into the plan's `Surprises & Discoveries`.
 
 **If any applied change is substantive, you are invoked again on the updated plan** —
-whichever pre-implementation pass produced it. Your own blockers and non-trivial streamlining
-or robustness items qualify, and so does anything the drift sentinel's pre-implementation pass
-sent back: a helper it found already written, an acceptance section it sent back to be stated
+whichever pre-implementation pass produced it. Your own Blocking items qualify, and so does
+anything the drift sentinel's pre-implementation pass sent back that alters the design or
+assertions: a helper it found already written, an acceptance section it sent back to be stated
 as an assertion, a rename it found colliding. Its severities are not yours, so read what a
 finding did to the plan rather than what the finding called itself — and the round that
 follows is the scoped one above, not a re-read of the whole document.
 
-**Convergence:** a round with no blockers and no open streamlining or robustness findings.
-**Two rounds is typical for a non-trivial plan; three or more usually means the plan needs a
-structural rethink** rather than incremental edits — say so in your verdict, so the author
-considers whether the design itself is wrong.
+**Convergence:** a round with **zero Blocking findings** (non-blocking streamlining/clarity
+items are dispositioned in `plan_review_response.md` without forcing another round unless the
+author's edits substantively expand or alter the design). **Two rounds is typical for a
+non-trivial plan; hard cap at 3 rounds.** If Blocking findings remain after round 3, stop
+iterating and escalate to the maintainer to rethink scope or design rather than running
+round 4.
 
 If the author disagrees with a finding, the disagreement and counter-argument are recorded
 in the response file as a final position. You are not re-invoked just to re-litigate a

@@ -146,11 +146,13 @@ finding, caught one stage earlier and at a fraction of the cost. Apply the same 
   copy may be intentional).
 - **2+** sibling-file occurrences → **BLOCKER** (recommend extracting a helper before
   merging; if the author argues the parallel structure is intentional, escalate).
-- **A duplicated claim:** two copies that disagree → **BLOCKER**, remedied by deleting the
-  duplicate, never by rewording either copy; two that agree → **NOTE**. **In `@noRd` roxygen or
-  an ordinary comment, grade an agreeing copy WARNING rather than NOTE**: neither becomes a
-  help page read on its own, so the remedy is deletion or a pointer (`@inheritParams` for a
-  shared argument), never a third copy.
+- **A duplicated claim:** two copies that disagree → **BLOCKER** when either copy is
+  user-facing (exported roxygen / `man/`, vignettes, `NEWS.md`, `README`, `cran-comments.md`,
+  or a runtime message/error), remedied by deleting the duplicate rather than rewording
+  either copy; **in `@noRd` roxygen or an ordinary comment, grade disagreeing copies
+  WARNING** (neither becomes a help page read on its own). Two copies that agree → **NOTE**,
+  or **WARNING** in `@noRd` roxygen or an ordinary comment (remedy: deletion or a pointer
+  such as `@inheritParams`, never a third copy).
 
 **BLOCKER example.** A new variance-formula helper duplicates the group-loop structure
 already present in an existing variance function. Flag: "lines X–Y of the new helper match
@@ -492,9 +494,10 @@ nothing — one pass emitted `CLEAR`, which is not a verdict. Use exactly one of
 1. **Pre-implementation invocation** runs after plan-review, before any code. `BLOCKED` →
    fix the planning-level drift before implementing.
 2. **Post-implementation invocation** runs alongside the post-execution reviewer.
-   `BLOCKED` → hold the push until it's addressed. `NEEDS_CHANGES` with only
-   NOTEs/WARNINGs → address, or document the decision to defer in the PR description (with
-   an (a)/(b)/(c) disposition).
+   `BLOCKED` → hold the push until it's addressed. `NEEDS_CHANGES` (NOTEs/WARNINGs only) →
+   address, or document the decision to defer in the response file and PR description (with
+   an (a)/(b)/(c) disposition); **`NEEDS_CHANGES` never triggers a `sentinel_post_v2.md`
+   re-run**.
 3. **The post-execution review file should reference your findings.**
 
 ## Why these checks and not others
