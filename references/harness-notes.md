@@ -20,18 +20,19 @@ Read it once at the start of a session, then use whatever your harness provides.
 
 ## The one hard requirement
 
-**Subagents.** The cycle spawns a plan reviewer, an implementer, a post-execution reviewer, and
-the drift sentinel on both its pre-implementation and its post-implementation pass; the
-periodic review fans out one agent per lens, all at once, which is the concurrency your harness
-has to supply. This is not decoration — it is the mechanism:
+**Subagents.** The cycle spawns a plan reviewer, a post-execution reviewer, and the drift
+sentinel on both its pre-implementation and its post-implementation pass (plus an optional
+implementer subagent for context-swamping refactors); the periodic review fans out one agent
+per lens, all at once, which is the concurrency your harness has to supply. This is not
+decoration — it is the mechanism:
 
 - The **plan reviewer must not be the plan's author.** A reviewer that shares the author's
   context inherits the author's blind spots and agrees with itself.
-- The **post-execution reviewer reads the diff directly**, not the implementer's summary. A
-  summary is the implementer's account of what it did; the diff is what it did.
-- The **implementer runs in a clean context** so the orchestrator's context isn't consumed by
-  diff and test output. This one is an efficiency argument rather than a correctness one, so
-  it degrades gracefully — see below.
+- The **post-execution reviewer reads the diff directly**, not the author's summary. A
+  summary is the author's account of what changed; the diff is what actually changed.
+- The **implementer (opt-in)** runs in a clean context when a refactor would swamp the
+  orchestrator's context with diff and test output. Because this is an efficiency argument
+  rather than a correctness one, stage 4 defaults to inline implementation.
 
 A harness with no subagent primitive can still run this workflow, but the correctness points
 have to be preserved manually: start a fresh session, paste the brief, and hand back the
@@ -144,8 +145,8 @@ The instruction has its own escape clause — *unless the user requested it* —
 make the request, in the user's voice, where the agent will read it:
 
 - **In the repo's entry point** (`AGENTS.md` / `CLAUDE.md`), as a standing request that
-  **names the occasions**: the plan review, both sentinel passes, delegated implementation,
-  the post-execution review. Phrasing matters more than it should. A policy-shaped rule
+  **names the occasions**: the plan review, both sentinel passes, the post-execution review.
+  Phrasing matters more than it should. A policy-shaped rule
   ("delegate multi-file work") is read as advice and loses to the system prompt; a request
   that enumerates when to spawn survives. Add "if you decide not to delegate here, say so and
   say why" — it converts a silent failure into a visible one.

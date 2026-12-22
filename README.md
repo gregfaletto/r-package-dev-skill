@@ -136,7 +136,7 @@ document instead of the generated `DESCRIPTION`.
       lessons.md                            indexed failure modes, with the stories
       subagents/
         plan-reviewer.md                    pre-implementation review
-        implementer.md                      delegated implementation
+        implementer.md                      opt-in delegated implementation
         sentinel.md                         drift checks; its BLOCKED gates the push
         post-exec-reviewer.md               pre-merge review
     guides/

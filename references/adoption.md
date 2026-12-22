@@ -47,9 +47,9 @@ the agent is forbidden from committing to the default branch.
 ## 2. Add the delegation standing request
 
 A harness bug can silently turn every subagent check in this workflow into self-review — plan
-review, both sentinel passes, delegated implementation, post-execution review, all run inline
-in the orchestrator's own context, which agrees with itself. The symptom is an agent that
-reports a standing instruction not to spawn subagents and then does every stage itself.
+review, both sentinel passes, and post-execution review all run inline in the orchestrator's
+own context, which agrees with itself. The symptom is an agent that reports a standing
+instruction not to spawn subagents and then does every stage itself.
 
 The repair lives in the repo rather than in the skill: a standing request in the repo's
 `AGENTS.md` or `CLAUDE.md`. **Its exact phrasing is what makes it work or not**, so take it

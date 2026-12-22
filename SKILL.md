@@ -82,7 +82,7 @@ working around it.
   - [ ] drift sentinel: the pre-implementation pass, once
   - [ ] plan expanded by a pre-implementation pass? → plan review again, scoped to it
   - [ ] then, before implementing: one PR or more? → Decision Log
-- [ ] 4. implementer subagent (or inline for small work)
+- [ ] 4. implement (inline by default; implementer subagent opt-in)
 - [ ] 5. the per-PR CRAN gate
 - [ ] 6. post-execution review subagent + drift sentinel (post-implementation)
   - [ ] iterate to convergence
@@ -167,31 +167,35 @@ cycle is running at; that, the test to apply, and the shape of the entry are in
 
 ### 4. Implement
 
-Delegate to an **implementer subagent** per
-**[references/subagents/implementer.md](references/subagents/implementer.md)** when the
-change is ≥ 50 lines, multi-file, or would generate ≥ 5000 tokens of tool output.
-Implement inline for ≤ 10-line fixes, small surgical round-2 fixes, and exploratory
-work where the spec is emerging as you go. When you write the code yourself, the comment rules
-in [implementer.md](references/subagents/implementer.md#what-a-comment-may-assert) bind you as
-they bind the subagent.
+**Implement inline by default.** You already hold the clarified scope, the ExecPlan, and the
+plan-review context, and independent verification is enforced by the separate post-execution
+reviewer and drift sentinel in stage 6. When you write the code yourself, the comment rules
+and pitfalls in
+[implementer.md](references/subagents/implementer.md#what-a-comment-may-assert) and
+[§ Things that will bite](references/subagents/implementer.md#things-that-will-bite) bind you,
+and you commit on the feature branch as you go without pushing.
 
-**Check the brief's `The comment rules, applied` item before accepting a delegated report.**
-Open § "What a comment may assert" and compare: the item must name the rules that section
-states, not plausible substitutes, and each `file:line` it cites must be a line the diff
-changes that says what the item claims. A failing item is not fixed by re-running the
-implementer: it commits as it goes, so a second run has nothing to apply and reports clean.
-Read the branch's comments and roxygen against that section yourself instead, and fix what
-breaks it. Hand the implementer its brief's path, never the rules: the receipt proves reading
-only while the launch prompt does not carry them.
+**Delegate to an implementer subagent per
+[references/subagents/implementer.md](references/subagents/implementer.md) only as opt-in**
+for genuinely context-swamping refactors where isolating verbose tool output outweighs the
+handoff cost. When you opt in to delegating, check the brief's `The comment rules, applied`
+item before accepting the report: open § "What a comment may assert" and compare (the item
+must name the rules that section states, not plausible substitutes, and each `file:line` it
+cites must be a line the diff changes that says what the item claims). A failing item is not
+fixed by re-running the implementer (it commits as it goes, so a second run has nothing to
+apply and reports clean); read the branch's comments and roxygen against that section yourself
+instead and fix what breaks it. Hand the implementer its brief's path, never the rules: the
+receipt proves reading only while the launch prompt does not carry them.
 
 Version bookkeeping for a user-visible change — the `NEWS.md` bullet, the version bump, the
 `inst/CITATION` update — belongs to this stage, not to stage 7; see
 [references/git-and-pr.md](references/git-and-pr.md#while-working).
 
-**The profile's Public API and Dependencies sections are yours in this stage too**, on the
-PRs that move them — a new export, a new `Imports:` or `Suggests:` entry. The implementer may
-not edit `.workflow/`, so you re-derive § 8 and § 10 with the commands those sections name and
-never type either list. Why they are the plan's deliverable rather than a later tidy-up is in
+**Re-derive the profile's Public API (§ 8) and Dependencies (§ 10) sections in this stage** on
+any PR that moves them (a new export, a new `Imports:` or `Suggests:` entry), using the
+commands those sections name and never typing either list. (If you opted in to an implementer
+subagent, remember it may not edit `.workflow/`, so you still re-derive § 8 and § 10 yourself.)
+Why they are the plan's deliverable rather than a later tidy-up is in
 [references/execplan.md](references/execplan.md#conventions-every-plan-should-encode).
 
 ### 5. Run the per-PR CRAN gate
@@ -208,12 +212,12 @@ Every PR must leave the package CRAN-ready.
 A **post-execution review subagent** pass per
 **[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)**,
 plus the **drift sentinel** post-implementation pass. Both read the diff directly — never
-via the implementer's summary.
+via the author's summary.
 
-The sentinel's `Verdict: BLOCKED` gates the **push**, not the commit — the implementer
-commits on the branch as it works, and nothing is published until both reviewers converge.
-If the sentinel blocks and the post-exec reviewer says LGTM, **the sentinel wins**: hold the
-push until its BLOCKERs are addressed with follow-up commits. Sentinel `NEEDS_CHANGES`
+The sentinel's `Verdict: BLOCKED` gates the **push**, not the commit — you (or an opt-in
+implementer) commit on the branch as you work, and nothing is published until both reviewers
+converge. If the sentinel blocks and the post-exec reviewer says LGTM, **the sentinel wins**:
+hold the push until its BLOCKERs are addressed with follow-up commits. Sentinel `NEEDS_CHANGES`
 (NOTEs/WARNINGs only) is dispositioned in the response file and PR description and **never
 triggers a `sentinel_post_v2.md` re-run**.
 
@@ -407,11 +411,11 @@ that a thinned or dropped stage was authorized, and it reads the log rather than
 announcement happened in; without an entry there it cannot tell an authorized drop from a
 stage nobody ran.
 
-| Change | Plan review | Sentinel | Implementer | Post-exec review | CRAN gate |
+| Change | Plan review | Sentinel | Implementation | Post-exec review | CRAN gate |
 |---|---|---|---|---|---|
 | Trivial one-liner: no math, no exports, no S3 contracts, no error handling | ask to drop | ask to drop; else post only | inline | **always** | **always** |
 | Small fix (≤ 10 lines) touching behavior | yes | post only | inline | **always** | **always** |
-| Anything else | yes | yes (×2) | subagent if ≥ 50 lines | **always** | **always** |
+| Anything else | yes | yes (×2) | inline (subagent opt-in) | **always** | **always** |
 
 **The CRAN gate and the post-execution review never downshift, and there is no lighter
 version to ask for.** The post-exec pass reads the actual diff rather than the plan; the
@@ -466,7 +470,7 @@ issue tracker, not in a process doc.
 | **[references/cran-gate.md](references/cran-gate.md)** | The R edit/test loop, the per-PR gate, formatting, CI, test discipline, export discipline, decoding R errors, code-vs-spec drift |
 | **[references/git-and-pr.md](references/git-and-pr.md)** | Branching, committing, NEWS conventions, PR description style, stacked PRs, branch-protection contexts, git foot-guns, what Governance changes |
 | **[references/subagents/plan-reviewer.md](references/subagents/plan-reviewer.md)** | Briefing the pre-implementation plan reviewer |
-| **[references/subagents/implementer.md](references/subagents/implementer.md)** | Briefing the implementer |
+| **[references/subagents/implementer.md](references/subagents/implementer.md)** | Opt-in delegated implementation (and the comment rules for stage 4) |
 | **[references/subagents/sentinel.md](references/subagents/sentinel.md)** | Briefing the drift sentinel (both passes) |
 | **[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)** | Briefing the post-execution reviewer |
 | **[guides/periodic-review.md](guides/periodic-review.md)** | Running the quarterly codebase sweep — occasional, opt-in |

@@ -1,9 +1,10 @@
 # Implementer subagent
 
-> **Orchestrator:** spawn a subagent (see `references/harness-notes.md`) after plan review
-> converges. Brief it with: the ExecPlan path, the branch name (**you create the
-> branch, not the implementer**), the paths to the plan-review findings and response files,
-> the paths to the drift sentinel's pre-implementation pass and the author's response to it
+> **Orchestrator:** **opt-in only** (stage 4 defaults to inline implementation). Spawn this
+> subagent (see `references/harness-notes.md`) after plan review converges only when a
+> refactor is large enough to swamp your context. Brief it with: the ExecPlan path, the branch
+> name (**you create the branch, not the implementer**), the paths to the plan-review findings
+> and response files, the paths to the drift sentinel's pre-implementation pass and response
 > (`.plans/<branch>/sentinel_pre*.md`, whose output is which existing assertions the plan must
 > re-verify — implementation work), the repo's `.workflow/PROFILE.md`, this file,
 > **`references/cran-gate.md`** (which owns the gate bars this brief tells you to meet),
@@ -17,17 +18,18 @@
 > folder holds — search it for `Artifact names` — and this subagent is not given that file,
 > so resolve each path yourself and write it into the brief.
 >
-> **Use for:** multi-file refactors with clear specs, god-function splits, file
-> reorganizations, and **any change ≥ 50 lines** or where the diff would generate ≥ 5000
-> tokens of tool output.
+> **Opt-in only (stage 4 defaults to inline implementation).** Use this subagent only for
+> genuinely massive, context-swamping mechanical refactors where isolating verbose tool output
+> outweighs the handoff cost.
 >
-> **Don't use for:** tiny PRs (≤ 10 lines) — the round-trip isn't worth it; small surgical
-> round-2 fixes — apply those directly; exploratory PRs where the spec emerges as you work
-> — drive those yourself so you can revise the plan mid-flight.
+> **Don't use for:** normal feature or bug-fix PRs (including multi-file and > 50-line work),
+> surgical round-2 fixes, or exploratory work — implement those inline. Independent
+> verification comes from the isolated plan reviewer, drift sentinel, and post-execution
+> reviewer, not from delegating implementation.
 >
-> The rationale is **context isolation**: you stay focused on planning, review synthesis,
-> and the decisions the maintainer cares about; the implementer absorbs the verbose tool
-> output.
+> The rationale when you do opt in is **context isolation**: you stay focused on planning,
+> review synthesis, and the decisions the maintainer cares about; the implementer absorbs the
+> verbose tool output.
 
 ---
 
