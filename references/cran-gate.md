@@ -714,6 +714,15 @@ The drift sentinel's Check 3 scans new `test_that` blocks for these:
   another BLAS, even when one function runs twice on the same data. Use a tolerance unless the
   result is exact by construction — see
   [§ The failure class that has no local analogue](#the-failure-class-that-has-no-local-analogue).
+- **A base-level mock of a primitive.** `testthat::local_mocked_bindings(..., .package =
+  "base")` or `with_mocked_bindings()` on a base primitive (`is.primitive(fn)` is `TRUE`,
+  such as `proc.time`) does not reach byte-compiled package code — so a test can pass under
+  `devtools::load_all()` / `devtools::test()` (depending on R's JIT) and still call the real
+  primitive under installed `R CMD check`, on CI, and on CRAN. The hazard is the primitive,
+  not `.package = "base"` as such (a base closure such as `requireNamespace` reaches compiled
+  callers). Route the call through a one-line helper in the package's namespace and mock that
+  instead (or bind it in the package namespace, per `?testthat::local_mocked_bindings`,
+  section "Base functions").
 
 ### Minimal hand-built fixtures
 
