@@ -169,11 +169,13 @@ cycle is running at; that, the test to apply, and the shape of the entry are in
 
 **Implement inline by default.** You already hold the clarified scope, the ExecPlan, and the
 plan-review context, and independent verification is enforced by the separate post-execution
-reviewer and drift sentinel in stage 6. When you write the code yourself, the comment rules
-and pitfalls in
-[implementer.md](references/subagents/implementer.md#what-a-comment-may-assert) and
-[§ Things that will bite](references/subagents/implementer.md#things-that-will-bite) bind you,
-and you commit on the feature branch as you go without pushing.
+reviewer and drift sentinel in stage 6. When you write the code yourself, implementer.md binds
+you as it binds the subagent, from its
+[operating procedure](references/subagents/implementer.md#standard-operating-procedure)
+through its [§ Escalation](references/subagents/implementer.md#escalation). Where it says to
+escalate, stop before the next edit: ask the maintainer if the answer depends on what they want
+or widens the scope they confirmed, and otherwise settle it in the `Decision Log`. Commit on
+the feature branch as you go, without pushing.
 
 **Delegate to an implementer subagent per
 [references/subagents/implementer.md](references/subagents/implementer.md) only as opt-in**

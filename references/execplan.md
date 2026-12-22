@@ -54,7 +54,8 @@ for every other file in the skill that has to name one.
   it. Start from the skeleton and flesh it out as you research; be thorough in reading
   and re-reading source material.
 - **Implementing:** do not prompt for "next steps" — proceed to the next milestone.
-  Keep all sections up to date. Resolve ambiguities autonomously and commit frequently.
+  Keep all sections up to date. Resolve tactical ambiguities autonomously and commit
+  frequently.
 - **Discussing:** record decisions in the `Decision Log`. It should be unambiguously
   clear why any change to the specification was made.
 - **Researching something hard:** use milestones to build proofs of concept and toy

@@ -771,7 +771,8 @@ review channels — if:
 - The executor modified files outside the plan's stated scope.
 - The behavior being implemented appears to disagree with the authority document.
 
-The maintainer (or the orchestrator) needs to decide whether to abort the PR.
+Address the report to the maintainer, who decides whether to abort the PR. The orchestrator
+usually wrote the code, so it may fix what you report but not overrule it.
 
 ## Iteration to convergence
 
