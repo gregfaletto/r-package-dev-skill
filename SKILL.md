@@ -286,10 +286,9 @@ ordering, and oldrel syntax failures surface. Triage any red explicitly as *your
 *a known-flaky job*, or *pre-existing breakage on the base branch* — see
 [references/cran-gate.md](references/cran-gate.md#continuous-integration).
 
-Then hand off per the profile's **Governance** field. **Do not tell the maintainer that a
-posted review will wake this session automatically** — harness PR monitors can miss comments
-posted from the maintainer's own account (see
-[references/harness-notes.md](references/harness-notes.md#known-harness-bugs--dated-verify-before-acting)).
+Then hand off per the profile's **Governance** field. When handing off for review, **do not
+say a posted review will wake this session automatically** — see
+[references/harness-notes.md](references/harness-notes.md#known-harness-bugs--dated-verify-before-acting).
 
 ### 8. Answer the maintainer's review round
 
@@ -298,8 +297,10 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
 *after* every review pass in this cycle has already run. Work them on the same branch:
 
 - **Fetch the PR's comments directly when the maintainer returns to the PR** — run
-  `gh pr view <n> --comments` (and `gh pr view <n> --json comments,reviews` for formal
-  reviews) rather than assuming your harness delivered every comment.
+  `gh pr view <n> --comments` (conversation comments and formal review summaries) and
+  `gh api repos/{owner}/{repo}/pulls/<n>/comments` (inline diff review comments) rather than
+  relying on automatic delivery (see
+  [references/harness-notes.md](references/harness-notes.md#known-harness-bugs--dated-verify-before-acting)).
 - **Address the comments there** — one commit per point, and say what you did on each thread,
   including the ones you are disagreeing with and why, in the form
   [§ Public text](references/git-and-pr.md#public-text) gives. Never a new branch, never a
@@ -322,8 +323,8 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
   does, then push. When the new commits answer a claim that has now been corrected more than
   once, the round to ask for is
   [the narrow one stage 6 describes](#6-review-the-implementation), not another full pass.
-- **Hand back again rather than merging.** A review round does not change the Governance
-  field.
+- **Hand back again rather than merging** — still without promising automatic wakeup; a review
+  round does not change the Governance field.
 
 ---
 
