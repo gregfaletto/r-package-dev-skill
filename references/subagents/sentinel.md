@@ -335,10 +335,42 @@ the one sibling that reverted the floor it policed.
 
 **Pre-implementation** there is no diff, so read the plan instead: for each return value,
 message or shape the plan proposes to change, ask what existing assertions read it, and say
-which ones the plan must re-verify.
+which ones the plan must re-verify. The parse-level read sweep below runs post-implementation
+only, once the diff exists.
 
-**Threshold:** an assertion you can show is now unable to fail → **BLOCKER**. One you suspect
-but cannot demonstrate → WARNING, naming the assertion and what you tried.
+**When a diff re-plumbs values through a new interface** — bundling arguments, introducing a
+parameter object, or moving code into a new or extracted helper — **enumerate every read in
+the code the diff writes or moves from the parse, and mutate each once per cycle.** Do not
+enumerate by reasoning about which fields or lists the refactor re-plumbed: reasoned lists
+cover the classes you remembered (such as a new list's fields) and systematically miss the
+ones you did not name (the moved code's own locals, slot reads, diagnostics, and reported
+metadata). Run this sweep post-implementation only, in the throwaway `git archive` tree:
+
+1. **Enumerate mechanically from the parse** (`getParseData(parse(..., keep.source = TRUE))`
+   or walking the syntax tree from `parse()`), covering every local, list/field extract
+   (`$`, `[[`), S4 slot (`@`), and diagnostics or metadata read in the code the diff writes
+   or moves — excluding assignment targets and named-argument labels.
+2. **Mutate each uncovered read once**, substituting a default, a wrong sibling field or
+   local, or a wrong value. Verify the edit changed the file before scoring, score on
+   `failed + error` against the unmutated control (`cran-gate.md`, search it for
+   `Count a mutation as detected on`), and derive and validate a suite filter first so a
+   large battery stays fast (`cran-gate.md`, search it for
+   `Scaling this to a battery of mutations`).
+3. **Report every survivor** — the site, the substitution, and why the suite stayed green
+   (assertions ran at the default, read a different copy, or never built the exposing state).
+   Each survivor is resolved by adding an assertion that turns it red, or by showing that no
+   production state distinguishes the mutant from the original.
+
+**Once per cycle.** If an earlier stage-6 round (a prior sentinel pass or the post-execution
+reviewer's file) already ran this parse-level sweep, cite it and mutate only reads added or
+rewritten since that commit rather than re-scoring covered sites.
+
+**Threshold:** an assertion you can show is now unable to fail, or a surviving read mutant in
+moved or re-plumbed code that reaches user-visible output, a warning, or a computation →
+**BLOCKER** (remedied by an assertion that turns it red, or a demonstration that no
+production state distinguishes it). An assertion you suspect is blinded but cannot
+demonstrate, or a surviving read mutant whose production reachability is unclear → WARNING,
+naming the site and what you tried.
 
 ---
 
@@ -423,7 +455,10 @@ post-implementation pass and is told to expect exactly that on a file still bein
     [Findings, or "CLEAN — this diff changes no return value, message or shape that an
     assertion reads," or "CLEAN — every assertion whose input changed still goes red under
     mutation," naming which ones you checked. **Name the mutant you built for what the
-    change bought, and what it reddened**, in either case. Never omit this section.]
+    change bought, and what it reddened**, in either case. When the diff re-plumbs values or
+    moves code into a helper, also state how the reads were enumerated from the parse, how
+    many were mutated (or cite the earlier stage-6 round that ran the sweep), and every
+    survivor. Never omit this section.]
 
     ## Check 5: Does a rename collide with something already in scope?
 
