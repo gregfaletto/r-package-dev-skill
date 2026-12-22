@@ -688,7 +688,7 @@ their own rules.
 - **A comment or roxygen line:** the same, and a line that says something the code doesn't
   do, points at a line, step or issue that isn't there, or calls a branch unreachable with no
   test pinning it. Flag only the specific claim that is false (and any other copies of it in
-  the diff); **prefer deletion over correction** when a factual comment claim adds little.
+  the repo); **prefer deletion over correction** when a factual comment claim adds little.
 - **`NEWS.md`:** the same, and a bullet missing for a user-visible change, or one that says
   something the change doesn't do.
 - **Any other prose,** such as a vignette or `cran-comments.md`: the same, and anything false,

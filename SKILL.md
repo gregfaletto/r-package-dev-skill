@@ -248,7 +248,7 @@ item in the findings file and prints any the response does not name — includin
 verifications in § 4, which have been skipped while §§ 1–3 and § 5 were covered.
 
 **When a review flags a comment or `@noRd` roxygen line, fix only the flagged claim (and any
-other copies of that same claim in the PR) and delete before correcting.** An unrelated older
+other copies, even outside the PR's files) and delete before correcting.** An unrelated older
 false claim noticed nearby goes to the repo's tracking issue as a note, not into the PR. When
 a comment's factual claim may be false and adds little, **delete it first** rather than
 correcting it; failing deletion, replace it in place rather than expanding it unless the
@@ -310,8 +310,10 @@ pass and ask whether any change, or a copy elsewhere of a claim it modifies, cro
 that
 [its § Severity classification](references/subagents/post-exec-reviewer.md#severity-classification)
 sets for that kind of text. Its output is the post-execution review's next `_v#`, answered as
-stage 6 answers a round. A fix to code or tests that it prompts gets the same review before
-the push, and a fix to text does not.
+stage 6 answers a round. A fix for a Blocking finding, or any change to package code or to an
+existing assertion, gets one more draft review before the push, and only one. If that one
+finds more code problems, escalate the Blocking ones to the maintainer and file or drop the
+rest. A test added for a Non-blocking item gets none, and neither does a fix to text.
 
 Then push and open the PR targeting `main`.
 
@@ -356,8 +358,9 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
 - **Then ask whether a fresh post-execution pass is owed.** The bar is what the new commits
   and PR edits touched:
   - **Code, tests, or package metadata** (`src/`, `NAMESPACE`, `DESCRIPTION`, the `.Rmd`
-    source of a generated package, or any `R/` or `tests/` commit where
-    `check-comment-commit.R` reports executable code or `NAMESPACE`/Collate/eval tag changes)
+    source of a generated package, or any `R/` or `tests/` commit that adds or deletes a file,
+    changes a non-`.R` file there, or makes `check-comment-commit.R` report executable code or
+    `NAMESPACE`/Collate/eval tag changes)
     earn a fresh delta-only post-execution pass plus the sentinel's post-implementation pass,
     converging as stage 6 does (fresh 3-round cap per maintainer review round).
   - **Comment-only `.R` review-fix commits** applying what the review asked for and passing
