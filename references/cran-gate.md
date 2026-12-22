@@ -661,6 +661,37 @@ parameters. A half-renamed fixture trips a constructor validator on an
 apparently-unrelated call. Pair an `identical()` sweep with the full suite **and** a
 "no stray old symbol" grep — only a deliberately-kept deprecated alias should remain.
 
+### Differential verification for behavior-preserving refactors
+
+Static code reading is not enough for a PR claiming zero behavior change: subtle differences
+in argument evaluation order, error precedence, warnings, attributes, or RNG consumption slip
+past line-by-line review. Compare base and head empirically:
+
+1. **Export the whole base and head trees** with `git archive` into separate directories under
+   `<scratch>/` (e.g., `tree-base/` and `tree-head/`). Never copy only `DESCRIPTION`,
+   `NAMESPACE`, and `R/` — packages with compiled `src/`, `data/`, `R/sysdata.rda`, or `inst/`
+   will fail to load or silently miss assets.
+2. **Run base and head in two separate R processes**, calling `pkgload::load_all()` on each
+   exported tree, saving every probe result with `saveRDS()`, and comparing in a third process
+   so namespaces cannot bleed across versions.
+3. **Compare with `identical()`** on the same machine, R version, and BLAS (not a tolerance,
+   unless intentional floating-point reordering such as vectorization is explicitly declared).
+4. **Probe valid inputs, invalid inputs, and bad values passed to arguments documented as
+   ignored in the active mode** — a grid of valid inputs alone misses a refactor that newly
+   evaluates an ignored argument or changes which validator fires first.
+5. **Compare everything a caller can observe:** returned values, names and element order,
+   class, attributes, warnings (text and order), errors (text, class, the call shown, and
+   which check fires first when several inputs are invalid), and `.Random.seed` left behind.
+   Note any legitimate difference explicitly (for example, `srcref`).
+
+### Visual plot inspection
+
+When a PR adds or modifies a `plot()` method or vignette figure, `expect_no_error()` does not
+verify what the user sees. Render the affected plot(s) to PNG in `<scratch>/` (via
+`grDevices::png()` / `dev.off()` or `ggplot2::ggsave()`), inspect the rendered image directly
+for clipped labels, overlapping legends, inverted CI bands, or broken axis scales, and delete
+the scratch PNGs before finishing.
+
 ### Fixture anti-patterns
 
 The drift sentinel's Check 3 scans new `test_that` blocks for these:

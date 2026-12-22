@@ -148,20 +148,20 @@ and a finding that predates this pass is this pass's subject, not its exemption.
 paths are the per-PR cycle's for the same reason, keyed to a branch folder this pass never
 creates, so the ones above are the paths that hold here.
 
-**The check can be one of those writers.** `devtools::check()` can regenerate `man/` and
-`NAMESPACE` before checking: its `document` argument defaults to `NULL`, and `NULL` resolves to
-run the documenter whenever `DESCRIPTION`'s `RoxygenNote` matches the installed roxygen2.
-roxygen2 8.0.0 moved that field to `Config/roxygen2/version`, which devtools 2.5.2 does not
-read, so a package documented with 8.x is not re-documented, and one still on `RoxygenNote` is
-only while that roxygen2 version stays installed. So brief lens 3 with **the profile's § 3
-invocation, with `document = FALSE` in it**. § 3 carries whatever else this repo's check
-requires, such as a package subdirectory; `document = FALSE` is mandatory here whether or not
-§ 3 records it, because a profile that omits it is resting on a `DESCRIPTION` field and an
-installed version rather than on a decision. Left off, the regenerated files land in the tree
-every other lens is reading, the working-tree rule above sends each of them to report the delta
-rather than undo it, and it stays in the maintainer's uncommitted tree. If the check then
-reports documentation out of date, that is a finding about the tree as the maintainer left it —
-report it, do not re-document it away.
+**Isolate lens 3's checks from the shared working tree.** `devtools::check()` can write into
+the tree (`man/`, `NAMESPACE`, build artifacts) and collide with lens 1's empirical runs. Its
+`document` argument defaults to `NULL`, which re-runs roxygen whenever `DESCRIPTION`'s
+`RoxygenNote` matches the installed roxygen2 (roxygen2 8.0.0 moved that field to
+`Config/roxygen2/version`, which devtools 2.5.2 does not read, so whether it writes depends on
+installed versions rather than on a decision). Brief lens 3 to run `git status --porcelain`
+first: if the tree is clean, export `HEAD` with `git archive` (or a detached worktree) into
+its scratch directory (`.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/`) and
+run `test()`, **the profile's § 3 check invocation with `document = FALSE`**, and
+`spell_check_package()` against that isolated copy rather than the shared working tree —
+deleting the scratch copy on exit. (`document = FALSE` stays mandatory even in the isolated
+copy so out-of-date docs are reported as a finding rather than silently re-documented away.)
+If the working tree is dirty, report the dirty state rather than running checks across sibling
+lenses.
 
 ### Lens 1 — Core bug hunt
 
@@ -247,7 +247,11 @@ numerical correctness.** Look for:
    `tempdir()` for file writes in examples, tests, and vignettes; no `<<-` in user-facing
    paths.
 
-Be empirical: actually run the test suite, the check, and the spell check. The bars for
+Be empirical: run the test suite, the check (with `document = FALSE`), and the spell check in
+an isolated copy of `HEAD` exported via `git archive` (or a detached worktree) under your
+scratch directory (`.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/`), never in
+the shared working tree where sibling lenses run. Check `git status --porcelain` first; if the
+tree is dirty, report that rather than running checks across sibling lenses. The bars for
 reading what they print are in `references/cran-gate.md`, which you were handed; search it
 for `exits 0 on a run with NOTEs`, because a check that exits 0 is not a check that passed.
 Cite file:line for everything.
@@ -363,7 +367,17 @@ the failed lenses, then re-synthesize from the full set.
 > **Orchestrator:** what to do with the agents' reports once they land. None of it is briefed
 > to anyone.
 >
-> Produce one consolidated review:
+> **Run an empirical verifier gate before synthesizing "Real bugs" or drafting issues:**
+>
+> - For every candidate "Real bug" from any lens, open the cited `file:line` directly and
+>   confirm the code actually does what the lens claims — never promote an inference from
+>   function or variable names.
+> - For every candidate bug from Lenses 1, 2, or 4, run a small empirical reproduction in R
+>   (under `.plans/code-review-{{DATE}}/scratch/verifier/`, cleaned up afterward) before
+>   listing it under "Real bugs" or drafting an issue. Drop or downgrade any claim that does
+>   not verify or reproduce, and record why.
+>
+> Then produce one consolidated review:
 >
 > 1. **Verdict** — one paragraph: overall assessment, count of real bugs vs lower-severity
 >    findings.

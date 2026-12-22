@@ -373,6 +373,16 @@ For every new test:
 - **Does it cover edge cases** — no covariates, a single group, a minimal never-treated
   set, factor covariates, the extremes of each tuning parameter? The test for the actual
   bug is mandatory; related edge cases are non-blocking.
+- **Differential probe on any "zero behavior change" refactor.** Static reading is not enough
+  when a PR claims zero behavior change: run base vs. head in separate R processes using the
+  whole-tree `git archive` + `identical()` recipe in `references/cran-gate.md` (search it for
+  `Differential verification for behavior-preserving refactors`), covering valid inputs,
+  invalid inputs, supposedly-ignored arguments, warnings, error precedence, and
+  `.Random.seed`. Any unapproved divergence is **Blocking**.
+- **Visual plot check when plotting code changes.** Whenever the diff adds or modifies a
+  `plot()` method or vignette figure, render it to PNG in your scratch directory and inspect
+  the image per `references/cran-gate.md` (search it for `Visual plot inspection`) — do not
+  rely on `expect_no_error()` alone.
 
 When you find an inconsistency, **write the trace out** — the executor needs your reasoning
 to fix it.
