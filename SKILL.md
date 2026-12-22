@@ -156,6 +156,10 @@ findings files item by item, never from a subagent's returned summary, with ever
 item dispositioned. What the converging round leaves is what the post-execution reviewer
 later looks for by name.
 
+**Cap automated plan review at 3 rounds.** If the plan still has Blocking findings after 3
+rounds, stop iterating and escalate the remaining open items to the maintainer rather than
+spawning round 4.
+
 **Settle the plan's PR count before implementing — one PR or more than one — and write the
 answer into the `Decision Log`.** Which passes the moment waits on is set by the depth this
 cycle is running at; that, the test to apply, and the shape of the entry are in
@@ -209,7 +213,16 @@ via the implementer's summary.
 The sentinel's `Verdict: BLOCKED` gates the **push**, not the commit — the implementer
 commits on the branch as it works, and nothing is published until both reviewers converge.
 If the sentinel blocks and the post-exec reviewer says LGTM, **the sentinel wins**: hold the
-push until its BLOCKERs are addressed with follow-up commits.
+push until its BLOCKERs are addressed with follow-up commits. Sentinel `NEEDS_CHANGES`
+(NOTEs/WARNINGs only) is dispositioned in the response file and PR description and **never
+triggers a `sentinel_post_v2.md` re-run**.
+
+**Cap automated post-execution review at 3 rounds per review phase.** Convergence is zero
+Blocking findings (non-blocking streamlining/clarity and pre-existing items are
+dispositioned in the response file without forcing another round). Stage 7's short draft
+review does **not** count toward the 3-round cap, and the 3-round budget restarts for each
+stage 8 maintainer review round. If Blocking findings remain after 3 rounds, stop iterating
+and escalate the remaining open items to the maintainer rather than spawning round 4.
 
 **When a specific suspicion outlives a round** — a claim corrected before, a header wrong
 twice, an assertion whose reach nobody has measured — spend the next round on that question
@@ -233,6 +246,21 @@ included; a deferral gets criterion 14's (a)/(b)/(c).
 `Rscript <skill-root>/scripts/check-response.R <findings> <response>`. It checks every numbered
 item in the findings file and prints any the response does not name — including numbered
 verifications in § 4, which have been skipped while §§ 1–3 and § 5 were covered.
+
+**When a review flags a comment or `@noRd` roxygen line, fix only the flagged claim (and any
+other copies, even outside the PR's files) and delete before correcting.** An unrelated older
+false claim noticed nearby goes to the repo's tracking issue as a note, not into the PR. When
+a comment's factual claim may be false and adds little, **delete it first** rather than
+correcting it; failing deletion, replace it in place rather than expanding it unless the
+review asked to restore a missing detail. On a plain `.R`-source package, when a review-round
+commit applies only what a review asked for on `#` comments or `@noRd` roxygen, check it
+mechanically instead of spawning a subagent code pass:
+`Rscript <skill-root>/scripts/check-comment-commit.R <sha>`. It verifies that every touched
+file is a modified `.R` file whose code parses identically with comments dropped and that no
+documented help text (non-`@noRd` `#'` block) or `NAMESPACE`/Collate roxygen tag changed. A
+review-fix commit that passes this check gets no post-execution code pass. (In a generated
+`litr` package, comment fixes edit the source `.Rmd` and rebuild `<pkg>/` and `docs/`, so this
+`.R`-only script does not apply.)
 
 **Version each response like the findings file it answers, and never overwrite an earlier
 one** — `references/execplan.md`, search it for `A later round appends`.
@@ -270,14 +298,22 @@ Draft the body in the PR-description file
 only the text under `# Suggested body` to `--body-file`. Then queue and artifact upkeep —
 closed issues out of the queue doc, merged branches' `.plans/<branch>/` folders removed.
 
-**Before pushing, get the draft reviewed.** Spawn a fresh post-execution reviewer over the
-PR-description draft and every commit made after the last review pass. Brief it with the draft,
-the range of those commits, and one question: does any of their text, or a copy elsewhere of
-a claim they change, cross the bar that
+**Before pushing, get the PR draft reviewed.** Every cycle runs a short draft-review pass by a
+fresh post-execution reviewer over the PR-description draft: open each cited issue to verify
+its claim and status, check the draft's claims against the branch diff, and check
+[§ Public text](references/git-and-pr.md#public-text). If any commit also landed after the last
+review pass touching code, tests, package metadata (`R/`, `src/`, `tests/`, `NAMESPACE`,
+`DESCRIPTION`, or the `.Rmd` source of a generated package), or user-facing docs (`NEWS.md`,
+`vignettes/`, `man/*.Rd`) — excluding review-round `.R` comment-fix commits verified with
+`check-comment-commit.R` — include that commit range (`<last-reviewed-sha>..HEAD`) in the same
+pass and ask whether any change, or a copy elsewhere of a claim it modifies, crosses the bar
+that
 [its § Severity classification](references/subagents/post-exec-reviewer.md#severity-classification)
-sets for that kind of text? Its output is the post-execution review's next `_v#`, answered as
-stage 6 answers a round. A fix to code or tests that it prompts gets the same review before
-the push, and a fix to text does not. Every cycle owes this pass.
+sets for that kind of text. Its output is the post-execution review's next `_v#`, answered as
+stage 6 answers a round. A fix for a Blocking finding, or any change to package code or to an
+existing assertion, gets one more draft review before the push, and only one. If that one
+finds more code problems, escalate the Blocking ones to the maintainer and file or drop the
+rest. A test added for a Non-blocking item gets none, and neither does a fix to text.
 
 Then push and open the PR targeting `main`.
 
@@ -314,20 +350,30 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
 - **Re-derive every claim a command settles at the new final commit** (criterion 17).
   Everything in the PR body was measured at a commit that is no longer the tip; re-count the
   body itself (criterion 18) if you edited it, and correct any number that moved.
-- **A correction to a comment may not lengthen it.** Delete the claim; failing that, replace
-  it in place. Count it on the correction commit rather than judging it — `--numstat` has no
-  notion of a comment, so filter: `git show <sha> -- '*.R' | grep -c '^+[[:space:]]*#'`
-  against the `^-` equivalent. Corrections usually run net-positive, and the exceptions
-  changed a claim's *form* rather than its content.
+- **Apply [stage 6's comment-fix rules](#6-review-the-implementation)** when a review flags a
+  comment or `@noRd` roxygen line: change only the flagged claim and its other copies
+  (unrelated older nearby claims go to the tracking issue), delete before correcting, and
+  verify review-round comment-only `.R` fix commits mechanically with
+  `check-comment-commit.R`.
 - **Then ask whether a fresh post-execution pass is owed.** The bar is what the new commits
-  touched: **anything under `R/` earns one**, and so does anything under `tests/` — that code
-  has been read by nobody, and a small change made under review pressure is exactly what the
-  post-execution review exists for. Commits confined to prose — documentation, `NEWS.md`, the
-  PR body, a comment — do not; they get stage 7's draft review before the push instead. When
-  one is owed, run the sentinel's post-implementation pass alongside it, converge as stage 6
-  does, then push. When the new commits answer a claim that has now been corrected more than
-  once, the round to ask for is
-  [the narrow one stage 6 describes](#6-review-the-implementation), not another full pass.
+  and PR edits touched:
+  - **Code, tests, or package metadata** (`src/`, `NAMESPACE`, `DESCRIPTION`, the `.Rmd`
+    source of a generated package, or any `R/` or `tests/` commit that adds or deletes a file,
+    changes a non-`.R` file there, or makes `check-comment-commit.R` report executable code or
+    `NAMESPACE`/Collate/eval tag changes)
+    earn a fresh delta-only post-execution pass plus the sentinel's post-implementation pass,
+    converging as stage 6 does (fresh 3-round cap per maintainer review round).
+  - **Comment-only `.R` review-fix commits** applying what the review asked for and passing
+    `check-comment-commit.R` earn **no** code or sentinel re-review (if the PR body was not
+    edited either, no subagent round is owed at all).
+  - **User-facing prose commits** (`NEWS.md`, `vignettes/`, `man/*.Rd`, or help-text-only
+    roxygen edits in `R/` — with or without regenerated `man/*.Rd` — whose AST and
+    `NAMESPACE`/Collate tags are unchanged, so `check-comment-commit.R` reports only
+    documented roxygen help text and/or `man/*.Rd`) **or PR-body edits** do not earn a full
+    pass; they get stage 7's short draft review before the push.
+  When the new commits answer a claim that has now been corrected more than once, the round to
+  ask for is [the narrow one stage 6 describes](#6-review-the-implementation), not another
+  full pass.
 - **Hand back again rather than merging** — still without promising automatic wakeup; a review
   round does not change the Governance field.
 
@@ -431,6 +477,7 @@ issue tracker, not in a process doc.
 | **[templates/PROFILE.md](templates/PROFILE.md)** | The profile form itself |
 | **[scripts/check-profile.R](scripts/check-profile.R)** — *run it, don't read it* | Checking a filled-in profile against the current template — every session, as the last act of Step 0, and again at adoption once the profile is filled in |
 | **[scripts/check-response.R](scripts/check-response.R)** — *run it, don't read it* | Checking that a response file names every numbered item in its findings file — after writing every response, before the next round or the push |
+| **[scripts/check-comment-commit.R](scripts/check-comment-commit.R)** — *run it, don't read it* | Verifying that a review-round comment-fix commit keeps identical AST and touches no documented help text or namespace tags — in place of a subagent code pass |
 
 ---
 

@@ -3,8 +3,9 @@
 > **Orchestrator:** spawn a subagent (see `references/harness-notes.md`) after the CRAN gate
 > passes and the implementation commits are on the feature branch, but **before**
 > pushing or opening the PR — that is the default. A review round re-runs this same brief
-> against the open PR, and SKILL.md stages 7 and 8 run it before a push, on the PR-description
-> draft and every commit since the last review pass; say which you are spawning.
+> against the open PR when code, tests, or metadata changed, and SKILL.md stages 7 and 8 run
+> its short draft-review pass before a push (on the PR-description draft, plus any late
+> commits since the last review pass); say which you are spawning.
 > Brief it with: the branch name, the SHA of the implementation commit (so empirical
 > checks are reproducible), the path to the ExecPlan, every pre-implementation plan-review
 > round and the author's response to it (`.plans/<branch>/plan_review*.md`, so it doesn't
@@ -97,8 +98,10 @@ Cross-reference the other review files when writing yours. If the sentinel alrea
 copy-paste, defer rather than re-litigating; on a refactor that re-plumbs values through a
 new interface or helper, let the sentinel's Check 4 own the parse-level read-mutation sweep
 rather than running a parallel reasoned enumeration beside it. **A disposition records what
-the author decided, not that the question is settled** — where a dispositioned finding still
-holds against the diff, raise it and cite the disposition you are disagreeing with. If the
+the author decided, not that the question is settled** — on round 1, raise a dispositioned
+pre-implementation finding if it still holds against the diff and cite the disposition you
+are disagreeing with; on round 2 and later, do not re-litigate previously dispositioned items
+unless a **Blocking** failure in results, the public API, or the gate remains. If the
 implementer documented a deviation in `Surprises & Discoveries`, that's the executor's
 justification — your job is to evaluate whether it's acceptable, not to be surprised by it.
 
@@ -305,8 +308,8 @@ For every new function longer than ~10 lines:
 
 - **Argument validation.** Are inputs validated at the boundary, in the repo's error style?
   A public function accepting column names should reject non-character, integer, and `NULL`
-  with a clear message before using the value. No validation at all is a robustness
-  finding.
+  with a clear message before using the value. **No validation at all on a public function is
+  a Blocking finding.**
 - **Correctness against the authority document.** If the function implements an estimator or a
   formula, cross-reference the spec. Where a citation exists, walk the function line by line
   against the spec. Common drift points: an off-by-one in group indexing, a missing factor of
@@ -319,11 +322,11 @@ For every new function longer than ~10 lines:
   `Decision Log`. The plan is not one of the citation's homes, though, and `.plans/<branch>/`
   is deleted at merge: where the plan carries the citation alone, name it as one the PR body
   owes too, or nothing is left pointing the maintainer at the equation. Where nothing carries
-  it, the finding is not "no citation" — it is that the citation is still owed and the PR body
-  is its only remaining home: robustness severity, not a defect in the diff.
+  it anywhere on a math-touching change, that is a **Blocking** finding until the equation or
+  section is cited in source or the PR body.
 - **Numerical guards.** Anything that inverts a Gram matrix or solves a linear system must
   handle rank-deficiency — a ridge fallback, `NA` standard errors with a `verbose`-gated
-  message, or a `tryCatch`. **An unguarded `solve()` is a robustness finding.**
+  message, or a `tryCatch`. **An unguarded `solve()` is a Blocking finding.**
 - **Dispatch correctness — apply the profile's object system, not S3 by reflex.** The four
   systems register, validate, and inspect differently, and the wrong system's rules fail in
   both directions: they report findings that aren't real, and they miss ones that are. **The
@@ -332,14 +335,14 @@ For every new function longer than ~10 lines:
   them.
 - **Convention consistency** for any sentinel or option the package already uses — e.g. an
   NA-means-estimate convention for variance components. Inventing a new sentinel is a
-  robustness finding.
+  non-blocking finding (or Blocking if it breaks an existing contract).
 - **Invariant preservation.** If the function processes a variable the package treats as
   having a structural property (an absorbing state, a balanced panel, a sorted index),
   confirm it preserves that invariant. Silently allowing a violation produces wrong output
   without erroring.
 - **`Suggests:` usage.** Any call into a `Suggests:` package must be guarded with
   `requireNamespace("...", quietly = TRUE)` and degrade gracefully. Hard-coding one as if
-  it were `Imports:` fails `R CMD check` on a clean install.
+  it were `Imports:` fails `R CMD check` on a clean install — **Blocking**.
 - **`:::` use.** Every use is fragile — it reaches an upstream internal that can vanish on
   the next release. Recommend a public API or a thin compat helper. **`pkg:::foo` into the
   package's own namespace is a code smell** — from inside the package everything is
@@ -354,10 +357,10 @@ For every new function longer than ~10 lines:
       grep -n "@param <removed-or-renamed-param>" R/<file>.R
 
   Expected: 0 after a removal; 0 for the old name and 1 for the new after a rename.
-  Severity: **robustness for `@noRd` helpers**, where you are the only line of defense; for
-  a public function the gate already fails on it. One PR dropped a parameter from the
-  signature, the body, and both call sites and left the `#' @param` behind; the check stayed
-  clean throughout, because `@noRd` suppresses the `.Rd` that `R CMD check` would have
+  Severity: **non-blocking (clarity) for `@noRd` helpers**, where you are the only line of
+  defense; for a public function the gate already fails on it. One PR dropped a parameter from
+  the signature, the body, and both call sites and left the `#' @param` behind; the check
+  stayed clean throughout, because `@noRd` suppresses the `.Rd` that `R CMD check` would have
   compared against.
 
 For every new test:
@@ -369,7 +372,7 @@ For every new test:
   within tolerance.
 - **Does it cover edge cases** — no covariates, a single group, a minimal never-treated
   set, factor covariates, the extremes of each tuning parameter? The test for the actual
-  bug is mandatory; related edge cases are robustness.
+  bug is mandatory; related edge cases are non-blocking.
 
 When you find an inconsistency, **write the trace out** — the executor needs your reasoning
 to fix it.
@@ -395,14 +398,14 @@ package or file, and show the rewrite.
 - **Naming of anything a user types.** A new exported function or class, an argument of an
   exported function, or an element, slot or public method of an object one returns matches
   the closest analogous existing one and the repo's case convention. A deviation is a
-  robustness finding, because renaming it after a release breaks user code. An internal name
+  **Blocking** finding, because renaming it after a release breaks user code. An internal name
   is not reported.
 - **File location.** A new public function, its numerical core, its S3 methods, and
   cross-cutting helpers each have a conventional home per the profile. Flag mismatches.
 - **Roxygen completeness on every new function** — one-line title, `@param` per argument (in
   `@noRd` roxygen, `@inheritParams` counts), `@return`. Public functions add `@examples` and a
   description paragraph; internal helpers add `@keywords internal` + `@noRd`. **A new internal
-  helper with no roxygen block at all is a robustness finding**, even with `@noRd`.
+  helper with no roxygen block at all is a non-blocking (clarity) finding**, even with `@noRd`.
   *Exception:* the per-system documentation conventions are not restated here — the S3
   registration exception is in `execplan.md`, and the S4 `@slot` / `@rdname` and R6 `@field`
   conventions in `object-systems.md`, both of which you were briefed with. What is yours is
@@ -413,7 +416,7 @@ package or file, and show the rewrite.
 - **`@export` usage** — each one corresponds to a function users actually call, or an S3
   method that needs it for dispatch. Internal helpers do not.
 - **`message()` gated on `verbose`, not `cat()` / `print()`,** for progress output. New
-  code printing progress with `cat()` is a robustness finding (it triggers CRAN's "examples
+  code printing progress with `cat()` is a **Blocking** finding (it triggers CRAN's "examples
   produce output" complaints).
 
 ### 7. Documentation and metadata integrity
@@ -486,8 +489,10 @@ package or file, and show the rewrite.
   worse than silence: the next reader follows it with the file's authority behind it. **Flag
   any whose entry doesn't exist.**
 
-  Run that grep over the whole branch diff in every round, however narrowly you were briefed,
-  and read every hit.
+  Run that grep over the whole branch diff in round 1. In round 2 and later, scope it to the
+  delta commits since the prior reviewed SHA (`git diff <prior-sha>..HEAD`) — except when
+  verifying that a flagged cross-file duplicate was deleted — so unchanged round-1 comments
+  are never re-flagged. Read every hit.
 - **A new `warning()` inside anything a caller wraps in `tryCatch(error = …)`.** Under
   `options(warn = 2)` every warning becomes an error, so the caller's error handler fires and
   the function returns the handler's value instead of its own — silently, with no condition
@@ -618,15 +623,18 @@ stops a half-written round from being read as a complete one.
     For a claim, the fix is its deletion, or what is wrong with it where it has to stay.
     If empty, write "None." and move on.]
 
-    ## 2. Streamlining opportunities
+    ## 2. Non-blocking (streamlining / clarity)
 
-    [Code works, but a better-known repo or upstream function would shorten or improve it.
-    Not blockers; do them if cheap. Each: file:line, what to use instead, the rewrite.]
+    [Not blockers and never force another review round: streamlining opportunities,
+    clarity improvements, orphan `@noRd` `@param`s, missing internal roxygen, related edge
+    cases. Apply if cheap alongside a Blocking fix; otherwise disposition via (a)/(b)/(c).
+    If empty, write "None." and move on.]
 
-    ## 3. Robustness / clarity concerns
+    ## 3. Pre-existing
 
-    [Missing input validation, unguarded solve(), missing spec citation, `:::` use, stale
-    Decision Log entries, missing roxygen. Lower priority than blockers.]
+    [Pre-existing defects observed on unmodified files. Never block; route directly to
+    criterion 14(a) so old bugs are not blamed on this PR. Quote current count and say
+    whether an open issue already tracks each one. If empty, write "None." and move on.]
 
     ## 4. Verifications I performed
 
@@ -650,13 +658,18 @@ stops a half-written round from being read as a complete one.
 Use these levels honestly.
 
 - **Blocking.** `check()` fails, tests fail, plan deliverables missing, function is wrong,
-  version files not updated, `NAMESPACE` out of sync, math drifts from the spec. Merge
-  cannot proceed.
-- **Streamlining.** Correct but suboptimal in a way the plan should have caught. Block only
-  if the fix is one or two lines; allow follow-up PRs for larger refactors.
-- **Robustness / clarity.** Works today, may break under specific inputs, or lacks
-  validation, or is harder to read than necessary. Fix before merge, not catastrophic if
-  missed.
+  version files not updated, `NAMESPACE` out of sync, math drifts from the spec, unguarded
+  `solve()`, missing public input validation, unguarded `Suggests:`, broken public API
+  naming, un-gated `cat()`/`print()` progress output, or missing math citation absent
+  everywhere. Merge cannot proceed.
+- **Non-blocking (streamlining / clarity).** Code works and is safe; a better repo/upstream
+  helper exists, clarity or internal roxygen could improve, or a related edge case could be
+  added. Apply if cheap while fixing a Blocking item; otherwise disposition via (a)/(b)/(c)
+  in the response file. **Non-blocking items never block convergence or trigger another
+  review round.**
+- **Pre-existing.** A defect that reproduces identically on `main` (not caused or exposed as
+  a new failure by this PR). Never blocks; routes directly to criterion 14(a) without blaming
+  the PR. A regression this PR causes in unmodified code is **Blocking**.
 
 **Cosmetic items are not reported.** A formatting nit, a wording choice, or a matter of taste
 in an internal name is no finding at any level. The gate runs the formatter and
@@ -669,18 +682,30 @@ finds, such as a typo or a dead URL, or a version that disagrees across files: t
 their own rules.
 
 - **The PR description, commit messages, issues and replies on GitHub:** a private person
-  named or private correspondence quoted, as `git-and-pr.md` § "Public text" defines them.
+  named or private correspondence quoted, as `git-and-pr.md` § "Public text" defines them;
+  and in the PR description draft, a claim that contradicts the branch diff or a cited issue
+  whose status or content does not match what the draft says.
 - **A comment or roxygen line:** the same, and a line that says something the code doesn't
   do, points at a line, step or issue that isn't there, or calls a branch unreachable with no
-  test pinning it.
+  test pinning it. Flag only the specific claim that is false (and any other copies of it in
+  the repo); **prefer deletion over correction** when a factual comment claim adds little.
 - **`NEWS.md`:** the same, and a bullet missing for a user-visible change, or one that says
   something the change doesn't do.
 - **Any other prose,** such as a vignette or `cran-comments.md`: the same, and anything false,
   unsupported, or against a rule these files state.
 
-**If uncertain whether something is blocking or merely streamlining, classify it one level
-less severe than your gut says and explain the uncertainty.** The maintainer's review is
-the ultimate gate; over-blocking just slows the workflow.
+**Fix prose findings in user-facing text (`man/*.Rd`, `NEWS.md`, vignettes,
+`cran-comments.md`, or the PR description draft) before pushing** — do not defer them via
+criterion 14 — **without triggering another review round** (fixing text alone does not earn
+another pass). Comment and `@noRd` roxygen findings are likewise fixed on the flagged claim
+(and its other copies) without triggering another pass when the code and documented help text
+stay unchanged.
+
+**Try to settle any doubt by running code, tests, or a probe first.** If a doubt remains about
+**results, the public API, or the CRAN gate**, classify it **Blocking** and state what would
+settle it — never let an unverified regression in results, API, or gates pass as Non-blocking.
+If the doubt is only about clarity, streamlining, comments, or internal docs, classify it
+**Non-blocking** and explain the uncertainty.
 
 ## Tone
 
@@ -725,7 +750,7 @@ can be elegant — and the underlying issue may still be unresolved.
   bigger than the issue knew is one change, and flagging that is the noise that stops this
   check being read. **No entry is owed where the `Decision Log` records a downshift of the
   pre-implementation passes**, and its absence is then not a finding at all. Otherwise **a
-  missing entry is a robustness finding rather than a blocker, and answering it is not
+  missing entry is a non-blocking finding rather than a blocker, and answering it is not
   yours.** Say it is absent, and that the fix is the entry written now against what actually
   landed, so the maintainer can overrule it at PR time; do not read the absence as evidence
   the PR should be split.
@@ -750,20 +775,26 @@ The maintainer (or the orchestrator) needs to decide whether to abort the PR.
 
 ## Iteration to convergence
 
-**Convergence:** a round with no blockers and no open streamlining or robustness findings.
+**Convergence:** a round with **zero Blocking findings** (any Non-blocking or Pre-existing
+items are dispositioned in the response file without triggering another review round).
 **Two rounds is typical** — round 1 surfaces issues, round 2 catches what fixing them broke.
-**Three or more full rounds usually means a structural problem** that incremental review
-won't catch; flag that in your verdict.
+**Hard cap at 3 rounds per review phase:** if Blocking findings remain after round 3, stop
+iterating and escalate the remaining open items to the maintainer rather than running round 4.
+Stage 7's short draft review does not count toward the cap, and the count restarts for each
+stage 8 maintainer review round.
 
-**Round 2 is not a rubber stamp, because applied fixes are themselves a defect source.**
-Expect a meaningful share of round 2's findings to be things round 1's fixes created: two
-fixes that collided on the same line, a table row describing an assertion a later fix
-changed, a false claim added by the very commit meant to remove false claims. Review each
-fix as new work, not as a correction you can assume landed cleanly.
+**Round 2 and later are strictly delta-only.** Read `git diff <prior-sha>..HEAD` and verify
+that the previous round's Blocking fixes were applied (not merely accepted), without
+re-scanning unchanged round-1 hunks or reopening closed non-blocking items — though if you
+spot a Blocking defect outside the new commits anyway, still report it. **Round 2 is still
+not a rubber stamp, because applied fixes are themselves a defect source:** expect round 2's
+findings to come from what round 1's fixes changed (colliding edits, a table row describing a
+changed assertion, a false claim added by a fix commit). Review each new hunk as new work.
 
 **Between rounds**, the executor records agreed action items in the plan's `Decision Log`
 and new empirical findings in `Surprises & Discoveries`. Disagreements go in a separate
-response file as a final position; you don't re-litigate them next round.
+response file as a final position; you don't re-litigate them next round unless a Blocking
+failure in results, the public API, or the gate remains.
 
 **Walk the previous round's findings one by one and check each was *applied*, not that it was
 *accepted*.** Those are different claims and the response file records the second while
@@ -775,7 +806,7 @@ author cannot catch this: "I applied everything" is unfalsifiable from the insid
 **Scope added after a round has not been reviewed, whatever the round number says.** Blockers
 concentrate hard in the milestone written *after* the last empirical build ran — in one cycle
 every blocker from two independent passes landed in exactly that milestone, twice running.
-A plan on its fourth round with a new milestone is a first-round plan for that milestone;
+A plan on a later round with a new milestone is a first-round plan for that milestone;
 build and run it rather than reading it.
 
 **A guard whose own text concedes a boundary owes a contract, not just one more assertion.**
@@ -784,9 +815,9 @@ false earns it, and a complete revert satisfying every check is not a documentat
 But a header saying its checks are lexical and that a lexical guardrail *has* a boundary has
 told you the set can grow forever, one evasion at a time, each addition justified on its own.
 **The concession is a hedge word, so grep for it** rather than judging by ear whether a given
-hedge counts — over the guard's own header and over the diff's added lines, with the exclusion
-pathspec from the top of this brief and no `-n`, for the reasons the positional-reference grep
-states:
+hedge counts — over the guard's own header and over the diff's added lines (in round 2 and
+later, scope to `git diff <prior-sha>..HEAD`), with the exclusion pathspec from the top of
+this brief and no `-n`, for the reasons the positional-reference grep states:
 
     git diff origin/main -- ':(exclude)<pkg>/**' ':(exclude)docs/**' \
       | grep '^+' \

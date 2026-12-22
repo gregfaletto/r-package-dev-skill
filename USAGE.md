@@ -146,8 +146,8 @@ committing to it." The extra rounds are worth their cost on math-touching change
 performance claims.
 
 If a review round feels like a formality, tell the agent, because it probably is one. Two
-rounds is normal for a non-trivial PR, but three usually means the design is wrong, and the
-skill says so.
+rounds is normal for a non-trivial PR, and the skill caps automated review at three rounds
+before escalating to you rather than running a fourth.
 
 ---
 
