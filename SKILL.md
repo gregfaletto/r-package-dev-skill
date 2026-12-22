@@ -390,7 +390,7 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
   files). Default to sequential single-PR-to-`main` (or disjoint parallel PRs): when the next
   phase depends on an unmerged PR, **stop and hand off** rather than stacking branches
   unasked. Stack only when the maintainer explicitly asks, following
-  [references/git-and-pr.md](references/git-and-pr.md).
+  [references/git-and-pr.md](references/git-and-pr.md#gotchas-learned-the-hard-way).
 
 ---
 

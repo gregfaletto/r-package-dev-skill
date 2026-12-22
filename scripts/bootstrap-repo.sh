@@ -47,9 +47,11 @@ add_ignore() {
 
 add_ignore .gitignore ".workflow/"
 add_ignore .gitignore ".plans/"
-# Allow committing shareable .claude/settings.json while ignoring local
-# settings, worktrees, and lock files (even if ~/.gitignore_global ignores .claude/).
-add_ignore .gitignore "!.claude/"
+# Ignore .claude/ at any depth, then allowlist only root .claude/settings.json
+# so local settings, worktrees, lock files, and nested .claude/ stay ignored
+# (even if ~/.gitignore_global ignores .claude/).
+add_ignore .gitignore ".claude/"
+add_ignore .gitignore "!/.claude/"
 add_ignore .gitignore ".claude/*"
 add_ignore .gitignore "!.claude/settings.json"
 
@@ -74,8 +76,9 @@ Done. Next:
      request -- see adoption.md, step 2. Not optional: without it every subagent
      check in the skill can silently become self-review.
 
-A global gitignore keeps these directories out of every repo by accident. Check
-for an existing one first -- setting core.excludesfile overwrites it silently:
+A global gitignore keeps these directories out of every repo by accident
+(bootstrapped repos still allow root .claude/settings.json via !/.claude/).
+Check for an existing one first -- setting core.excludesfile overwrites it silently:
 
   git config --global --get core.excludesfile   # prints a path? append to that file
   git config --global core.excludesfile ~/.gitignore_global   # only if it printed nothing
