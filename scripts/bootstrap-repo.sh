@@ -47,7 +47,11 @@ add_ignore() {
 
 add_ignore .gitignore ".workflow/"
 add_ignore .gitignore ".plans/"
-add_ignore .gitignore ".claude/"
+# Allow committing shareable .claude/settings.json while ignoring local
+# settings, worktrees, and lock files (even if ~/.gitignore_global ignores .claude/).
+add_ignore .gitignore "!.claude/"
+add_ignore .gitignore ".claude/*"
+add_ignore .gitignore "!.claude/settings.json"
 
 # .Rbuildignore uses regexes; only meaningful for a package built from this root
 if [[ -f DESCRIPTION ]]; then
