@@ -384,12 +384,12 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
 - **Planning is the maintainer's to close.** In a "what should I work on next?"
   discussion, converge on the plan and let them make the **explicit pick** before you
   touch code. Don't start implementing mid-discussion.
-- **Once a target is picked, keep going within its PR — and stop at unmerged dependencies.**
-  Execute the picked PR end to end — implement → gate → review → open PR — committing and
-  pushing to the PR branch on green **without** asking mid-work (staging only the relevant
-  files). Default to sequential single-PR-to-`main` (or disjoint parallel PRs): when the next
-  phase depends on an unmerged PR, **stop and hand off** rather than stacking branches
-  unasked. Stack only when the maintainer explicitly asks, following
+- **Once a target is picked, keep going until an unmerged PR blocks you.** Don't pause for a
+  go-ahead between phases or PRs. Take each one end to end — implement → gate → review → open
+  PR — committing and pushing to its branch on green **without** asking (staging only the
+  relevant files). Start a phase that needs nothing from an open PR on its own branch from
+  `main`. When the next phase depends on an unmerged PR, **stop and hand off** rather than
+  stacking branches unasked. Stack only when the maintainer explicitly asks, following
   [references/git-and-pr.md](references/git-and-pr.md#gotchas-learned-the-hard-way).
 
 ---

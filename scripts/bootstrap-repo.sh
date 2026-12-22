@@ -54,6 +54,14 @@ add_ignore .gitignore ".claude/"
 add_ignore .gitignore "!/.claude/"
 add_ignore .gitignore ".claude/*"
 add_ignore .gitignore "!.claude/settings.json"
+# In a repo that already had that line, `.claude/*` now sits below it and wins, so repeat it.
+if git check-ignore -q --no-index .claude/settings.json 2>/dev/null; then
+    if [[ -s .gitignore && -n "$(tail -c 1 .gitignore)" ]]; then
+        printf '\n' >> .gitignore
+    fi
+    printf '%s\n' '!.claude/settings.json' >> .gitignore
+    echo "added   .gitignore: !.claude/settings.json"
+fi
 
 # .Rbuildignore uses regexes; only meaningful for a package built from this root
 if [[ -f DESCRIPTION ]]; then
