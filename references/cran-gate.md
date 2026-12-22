@@ -714,15 +714,18 @@ The drift sentinel's Check 3 scans new `test_that` blocks for these:
   another BLAS, even when one function runs twice on the same data. Use a tolerance unless the
   result is exact by construction — see
   [§ The failure class that has no local analogue](#the-failure-class-that-has-no-local-analogue).
-- **A base-level mock of a primitive.** `testthat::local_mocked_bindings(..., .package =
-  "base")` or `with_mocked_bindings()` on a base primitive (`is.primitive(fn)` is `TRUE`,
-  such as `proc.time`) does not reach byte-compiled package code — so a test can pass under
+- **A base-level mock of a primitive or compiler-inlined function.**
+  `testthat::local_mocked_bindings(..., .package = "base")` or `with_mocked_bindings()` on an
+  unqualified call to a base primitive (`is.primitive(fn)` is `TRUE`, e.g. `proc.time`,
+  `interactive`) or a base closure inlined by R's bytecode compiler (in
+  `compiler:::inlineHandlers`, e.g. `nchar`, `identical`, `inherits`, `is.loaded`, `match`,
+  `typeof`) does not reach byte-compiled package code — so a test can pass under
   `devtools::load_all()` / `devtools::test()` (depending on R's JIT) and still call the real
-  primitive under installed `R CMD check`, on CI, and on CRAN. The hazard is the primitive,
-  not `.package = "base"` as such (a base closure such as `requireNamespace` reaches compiled
-  callers). Route the call through a one-line helper in the package's namespace and mock that
-  instead (or bind it in the package namespace, per `?testthat::local_mocked_bindings`,
-  section "Base functions").
+  base function under installed `R CMD check`, on CI, and on CRAN. Non-inlined base closures
+  such as `requireNamespace` and `Sys.time` do reach compiled callers. Route the call through a
+  one-line helper in the package's namespace and mock that helper instead — or, for unqualified
+  calls, bind `fn <- NULL` in the package's namespace and mock it there without
+  `.package = "base"` (per `?testthat::local_mocked_bindings`, section "Base functions").
 
 ### Minimal hand-built fixtures
 
