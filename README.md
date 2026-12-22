@@ -154,6 +154,7 @@ document instead of the generated `DESCRIPTION`.
       check-briefs.R                        every pointer a brief hands out has to resolve
       check-fields.R                        every field the template defines has to be named
       check-profile.R                       checks a repo's PROFILE.md against the template
+      check-response.R                      checks a response names every numbered finding
     USAGE.md                                the human's guide — start here
     CONTRIBUTING.md                         editing the skill itself
     CONSIDERED.md                           changes considered and set aside
