@@ -508,7 +508,7 @@ would have caught the defect that shipped.
     issue, (b) don't defer, or (c) drop with reasoning; no fourth limbo option, captured in
     both the PR description and a separate chat message. The sweep is greppable:
 
-        grep -rniE "out of scope|follow-?up|defer|future PR|future RFC|back burner|pre-?existing|already (there|present)|not (mine|ours|this PR)" .plans/<branch>/
+        grep -rniE "out[- ]of[- ]scope|outside (of )?(the |this )?(PR'?s? )?scope|disposition[:* ]+\([abc]\)|follow-?up|defer|future PR|future RFC|back burner|pre-?existing|already (there|present)|not (mine|ours|this PR)" .plans/<branch>/
 
     **Look for an open issue before filing.** Search the open issues for each file, function
     or test the item names, with `gh issue list --state open --search "<name>"`. If one
