@@ -42,8 +42,8 @@
 # What this does not check:
 #   - Whether the commit was actually requested by a review (apply this check only to
 #     review-round comment-fix commits, not to a PR's initial implementation commits).
-#   - Cross-file `@inheritParams` pulling prose from a `@noRd` helper block into another
-#     file's exported help page.
+#   - `@inherit*` tags (same-file or cross-file) pulling prose from a `@noRd` helper block
+#     into an exported help page.
 #   - Generated / literate (`litr`) packages whose source is `.Rmd` and whose rebuild writes
 #     `.Rmd`, `<pkg>/R/*.R`, `<pkg>/DESCRIPTION`, and `docs/*`: this script accepts `.R`/`.r`
 #     files only, so it applies to plain `.R`-source packages.
@@ -85,7 +85,7 @@ parse_ast <- function(lines) {
 }
 
 NS_TAG_RE <- paste0(
-  "^[[:space:]]*#'[[:space:]]*@",
+  "^[[:space:]]*#+'[[:space:]]*@",
   "(export|exportClass|exportMethod|exportPattern|exportS3Method|S3method|",
   "import|importClassesFrom|importFrom|importMethodsFrom|",
   "rawNamespace|useDynLib|include|eval|evalRd|evalNamespace)",
@@ -101,13 +101,12 @@ roxygen_signature <- function(lines) {
     return(list(doc_blocks = list(), ns_tags = list()))
   }
   comment_lines <- sort(unique(pd$line1[pd$token == "COMMENT"]))
-  rox_lines <- comment_lines[grepl("^[[:space:]]*#'", lines[comment_lines])]
+  rox_lines <- comment_lines[grepl("^[[:space:]]*#+'", lines[comment_lines])]
   if (!length(rox_lines)) {
     return(list(doc_blocks = list(), ns_tags = list()))
   }
 
   top_exprs <- pd[pd$parent == 0L & pd$token != "COMMENT", , drop = FALSE]
-  top_starts <- sort(unique(top_exprs$line1))
 
   grp <- cumsum(c(TRUE, diff(rox_lines) != 1L))
   blocks <- split(rox_lines, grp)
@@ -116,8 +115,8 @@ roxygen_signature <- function(lines) {
   ns_tags <- list()
   for (bl in blocks) {
     txt <- lines[bl]
-    anchor <- sum(top_starts <= bl[1])
-    has_nord <- any(grepl("^[[:space:]]*#'[[:space:]]*@noRd([[:space:]]|$)", txt))
+    anchor <- c(sum(top_exprs$line1 <= bl[1]), sum(top_exprs$line2 < bl[1]))
+    has_nord <- any(grepl("^[[:space:]]*#+'[[:space:]]*@noRd([[:space:]]|$)", txt))
     if (!has_nord) {
       doc_blocks[[length(doc_blocks) + 1L]] <- list(anchor = anchor, lines = txt)
     } else {
@@ -126,7 +125,7 @@ roxygen_signature <- function(lines) {
       for (ln in txt) {
         if (grepl(NS_TAG_RE, ln)) {
           in_ns <- TRUE
-        } else if (grepl("^[[:space:]]*#'[[:space:]]*@[A-Za-z]", ln)) {
+        } else if (grepl("^[[:space:]]*#+'[[:space:]]*@[A-Za-z]", ln)) {
           in_ns <- FALSE
         }
         if (in_ns) ns_lines <- c(ns_lines, ln)
@@ -434,6 +433,34 @@ self_test <- function() {
     x <- c(rest, "", doc)
     commit_file("R/helper.R", x, "move documented roxygen block past code")
   })
+  sha_move_doc_into_body <- make_case("bad-move-doc-into-body", function() {
+    f1_f2 <- c(
+      "f1 <- function(x) {",
+      "  x + 1",
+      "}",
+      "",
+      "#' Exported f2",
+      "#' @export",
+      "f2 <- function(x) x * 2"
+    )
+    commit_file("R/two.R", f1_f2, "seed two functions")
+    moved <- c(
+      "f1 <- function(x) {",
+      "#' Exported f2",
+      "#' @export",
+      "  x + 1",
+      "}",
+      "",
+      "f2 <- function(x) x * 2"
+    )
+    commit_file("R/two.R", moved, "move documented roxygen flush-left into f1 body")
+  })
+  sha_multi_hash_doc <- make_case("bad-multi-hash-doc", function() {
+    commit_file("R/ess.R", c("##' Exported ESS title", "##' @export", "e <- function() 1"),
+                "seed multi-hash roxygen")
+    commit_file("R/ess.R", c("##' Changed ESS title", "##' @export", "e <- function() 1"),
+                "edit multi-hash roxygen help text")
+  })
   sha_ns_tag <- make_case("bad-ns-tag", function() {
     x <- base_r; x[12] <- "#'   mean"
     commit_file("R/helper.R", x, "edit multiline @importFrom inside @noRd block")
@@ -441,6 +468,12 @@ self_test <- function() {
   sha_ns_add <- make_case("bad-ns-add", function() {
     x <- append(base_r, "#' @export", after = 13)
     commit_file("R/helper.R", x, "add @export inside @noRd block")
+  })
+  sha_move_ns <- make_case("bad-move-ns", function() {
+    nord_blk <- base_r[9:14]
+    rest <- base_r[-(9:14)]
+    x <- c(rest, "", nord_blk)
+    commit_file("R/helper.R", x, "move @noRd block carrying @importFrom past code")
   })
   sha_crlf_doc <- make_case("bad-crlf-doc", function() {
     commit_file("R/crlf2.R", c("#' Old title", "f <- function(x) x + 1"),
@@ -505,10 +538,16 @@ self_test <- function() {
       has_prob(sha_split_doc, "documented roxygen help text changed"),
     "catches moving a documented roxygen block across code" =
       has_prob(sha_move_doc, "documented roxygen help text changed"),
+    "catches moving a documented roxygen block flush-left into a function body" =
+      has_prob(sha_move_doc_into_body, "documented roxygen help text changed"),
+    "catches edit to multi-hash (##') exported roxygen help text" =
+      has_prob(sha_multi_hash_doc, "documented roxygen help text changed"),
     "catches editing multiline @importFrom inside @noRd block" =
       has_prob(sha_ns_tag, "NAMESPACE/Collate/eval tag changed"),
     "catches adding @export inside @noRd block" =
       has_prob(sha_ns_add, "NAMESPACE/Collate/eval tag changed"),
+    "catches moving an @noRd block carrying @importFrom past code" =
+      has_prob(sha_move_ns, "NAMESPACE/Collate/eval tag changed"),
     "catches documented help-text edit when invoked from a subdirectory (R/)" =
       has_prob(sha_doc_edit, "documented roxygen help text changed", repo_dir = file.path(d, "R")),
     "catches CRLF documented help-text edit" =
@@ -530,6 +569,8 @@ self_test <- function() {
   )
 
   clean_cases <- c(
+    "ignores `#'` inside a multiline string literal when extracting doc blocks" =
+      length(roxygen_signature(base_r)$doc_blocks) == 1L,
     "accepts deleting a plain comment line" = is_clean(sha_del),
     "accepts replacing plain comment and @noRd roxygen lines in place" = is_clean(sha_repl),
     "accepts lengthening a plain comment block (restoring requested detail)" =
