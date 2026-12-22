@@ -144,7 +144,7 @@ BOLD_LEAD_RE <- paste0(
 )
 TICK_ITEM_RE <- paste0(
   "^ {0,3}(?:[-*+][[:space:]]+)?`", NUM,
-  "[.:)]?`(?:", PUNCT_SEP, "|", DASH_SEP, ")"
+  "(?:[.:)]`(?:[[:space:]]|$)|`(?:", PUNCT_SEP, "|", DASH_SEP, "))"
 )
 PLAIN_ITEM_RE <- paste0(
   "^ {0,3}(?:[-*+][[:space:]]+)?", NUM,
@@ -199,7 +199,7 @@ is_named <- function(id, prose_lines) {
   pat <- paste0(
     "(?<![0-9.A-Za-z_−])(?<!^-)(?<![[:space:](,=[A-Za-z_]-)",
     esc,
-    "(?![0-9A-Za-z_%×µμ]|\\.[0-9A-Za-z_]|-[0-9]+(?![0-9.]))"
+    "(?![0-9A-Za-z_%×µμ]|\\.[0-9A-Za-z_]|-[0-9]+(?![0-9]|\\.[0-9]))"
   )
   any(grepl(pat, prose_lines, perl = TRUE))
 }
@@ -301,6 +301,7 @@ self_test <- function() {
     "**2.1. Bold lead-in item answered in a table.**",
     "### 2.2 — Heading item answered in a bullet",
     "- `2.3` — Backticked bullet item answered via slash pair.",
+    "`2.7.` Backticked item with inner dot answered explicitly.",
     "**2.4**—Bold exact item with em-dash answered via slash pair.",
     "2.5. Item whose digits only appear inside devtools 2.5.2.",
     "2.6. Item whose digits only appear in a URL and pkg-2.6.tar.gz / helper-2.6.R / 2.6.rc1.",
@@ -310,7 +311,7 @@ self_test <- function() {
     "3.2. Item appearing only as 3.20, 3.2s, 3.2%, 3.2×, 3.2µs, v3.2, or in a fence.",
     "### 3.3 Heading item omitted from response",
     "- **3.4.** Bold bullet item omitted from response.",
-    "3.5. Item appearing only as survival 3.5-8, -3.5, R-3.5, and an indented transcript.",
+    "3.5. Item appearing only as survival 3.5-8., -3.5, R-3.5, and an indented transcript.",
     "3.6. Item answered on a 6-space wrapped continuation of a nested bullet.",
     "",
     "## 4. Verifications I performed", "",
@@ -325,6 +326,7 @@ self_test <- function() {
     "1.5 seconds elapsed during check.",
     "- 5.6 seconds elapsed on second run.",
     "**5.7 seconds** bold measurement.",
+    "`5.7` seconds backticked measurement.",
     "0.5. Zero-section decimal.",
     "5.0. Zero-item decimal.",
     "5.1.2. Three-part version number with distinct prefix.",
@@ -361,7 +363,7 @@ self_test <- function() {
     "- Checked under devtools 2.5.2, R 1.1.4, and section 11.4.",
     "- Built pkg-2.6.tar.gz, edited helper-2.6.R, tested 2.6.rc1, see https://example.com/docs/2.6/page.",
     "- Benchmarked at 3.2s (3.2% delta, 3.20 baseline, 3.2× faster, 3.2µs overhead, tag v3.2).",
-    "- Tested against survival 3.5-8 under R-3.5; estimated bias was -3.5.",
+    "- Tested under R-3.5; estimated bias was -3.5; compatible with survival 3.5-8.",
     "",
     "Indented transcript whose numbers must not satisfy omitted items:", "",
     "    [1] 1.2 3.5 4.1",
@@ -371,7 +373,7 @@ self_test <- function() {
     "| 2.1 | Applied |",
     "",
     "- **2.2** Applied.",
-    "- 2.3/2.4: both applied.",
+    "- 2.3/2.4: both applied; 2.7 applied.",
     "- Section 3:",
     "    - 3.1: applied, together with",
     "      3.6 on a wrapped continuation line.",
@@ -392,7 +394,7 @@ self_test <- function() {
   res <- run(f, r, quiet = TRUE)
   clean_res <- run(fc, rc, quiet = TRUE)
 
-  expected_named <- c("1.1", "1.3", "1.5", "2.1", "2.2", "2.3", "2.4", "3.1", "3.6",
+  expected_named <- c("1.1", "1.3", "1.5", "2.1", "2.2", "2.3", "2.4", "2.7", "3.1", "3.6",
                       "4.2", "4.4", "4.5")
   want_missing <- c(
     "1.2" = "plain numbered item omitted from response (and present in indented transcript)",
@@ -420,6 +422,7 @@ self_test <- function() {
     "bold lead-in item extracted and named in markdown table (2.1)" = named_ok("2.1"),
     "heading item with em-dash extracted and named in bold bullet (2.2)" = named_ok("2.2"),
     "backticked bullet item extracted and named in slash pair (2.3)" = named_ok("2.3"),
+    "backticked item with inner dot extracted and named (2.7)" = named_ok("2.7"),
     "bold exact item with em-dash extracted and named in slash pair (2.4)" = named_ok("2.4"),
     "bulleted item extracted and named in 4-space nested bullet (3.1)" = named_ok("3.1"),
     "item extracted and named on 6-space wrapped list continuation (3.6)" = named_ok("3.6"),
