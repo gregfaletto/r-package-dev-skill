@@ -4,7 +4,8 @@
 > passes and the implementation commits are on the feature branch, but **before**
 > pushing or opening the PR — that is the default. A review round re-runs this same brief
 > against the open PR when code, tests, or metadata changed, and SKILL.md stages 7 and 8 run
-> its draft-review pass before a push when late commits owe one; say which you are spawning.
+> its short draft-review pass before a push (on the PR-description draft, plus any late
+> commits since the last review pass); say which you are spawning.
 > Brief it with: the branch name, the SHA of the implementation commit (so empirical
 > checks are reproducible), the path to the ExecPlan, every pre-implementation plan-review
 > round and the author's response to it (`.plans/<branch>/plan_review*.md`, so it doesn't
@@ -100,9 +101,9 @@ rather than running a parallel reasoned enumeration beside it. **A disposition r
 the author decided, not that the question is settled** — on round 1, raise a dispositioned
 pre-implementation finding if it still holds against the diff and cite the disposition you
 are disagreeing with; on round 2 and later, do not re-litigate previously dispositioned items
-unless a **Blocking** correctness or gate failure remains. If the implementer documented a
-deviation in `Surprises & Discoveries`, that's the executor's justification — your job is to
-evaluate whether it's acceptable, not to be surprised by it.
+unless a **Blocking** failure in results, the public API, or the gate remains. If the
+implementer documented a deviation in `Surprises & Discoveries`, that's the executor's
+justification — your job is to evaluate whether it's acceptable, not to be surprised by it.
 
 ---
 
@@ -690,9 +691,11 @@ their own rules.
 - **Any other prose,** such as a vignette or `cran-comments.md`: the same, and anything false,
   unsupported, or against a rule these files state.
 
-**If uncertain whether something is Blocking or Non-blocking, classify it Non-blocking and
-explain the uncertainty.** The maintainer's review is the ultimate gate; over-blocking just
-slows the workflow.
+**Try to settle any doubt by running code, tests, or a probe first.** If a doubt remains about
+**results, the public API, or the CRAN gate**, classify it **Blocking** and state what would
+settle it — never let an unverified regression in results, API, or gates pass as Non-blocking.
+If the doubt is only about clarity, streamlining, comments, or internal docs, classify it
+**Non-blocking** and explain the uncertainty.
 
 ## Tone
 
@@ -778,7 +781,7 @@ changed assertion, a false claim added by a fix commit). Review each new hunk as
 **Between rounds**, the executor records agreed action items in the plan's `Decision Log`
 and new empirical findings in `Surprises & Discoveries`. Disagreements go in a separate
 response file as a final position; you don't re-litigate them next round unless a Blocking
-correctness or gate failure remains.
+failure in results, the public API, or the gate remains.
 
 **Walk the previous round's findings one by one and check each was *applied*, not that it was
 *accepted*.** Those are different claims and the response file records the second while

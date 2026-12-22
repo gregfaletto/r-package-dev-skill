@@ -155,7 +155,7 @@ document instead of the generated `DESCRIPTION`.
       check-fields.R                        every field the template defines has to be named
       check-profile.R                       checks a repo's PROFILE.md against the template
       check-response.R                      checks a response names every numbered finding
-      check-comment-commit.R                checks a comment-only commit keeps AST and size
+      check-comment-commit.R                checks a comment-fix commit keeps AST and help text
     USAGE.md                                the human's guide — start here
     CONTRIBUTING.md                         editing the skill itself
     CONSIDERED.md                           changes considered and set aside

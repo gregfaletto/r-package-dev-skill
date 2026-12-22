@@ -1,50 +1,61 @@
 #!/usr/bin/env Rscript
 
-# Checks that a git commit is strictly a comment-only R fix that does not lengthen comments.
+# Checks that a git commit is strictly a comment-only R fix (identical AST, no documented
+# help-text or NAMESPACE/Collate roxygen tag changes).
 #
 # Run from anywhere inside the package repo:  Rscript scripts/check-comment-commit.R <sha>
-# Exit status 0 if <sha> is a comment-only fix commit with no comment growth,
-# 1 if it changes executable code, touches non-.R files, grows any comment hunk,
-# or the invocation is invalid.
+# Exit status 0 if <sha> modifies only existing .R/.r files, preserves the parsed AST with
+# comments dropped, and leaves all documented roxygen blocks (non-@noRd `#'` blocks) and
+# NAMESPACE/Collate/eval roxygen tags unchanged; 1 otherwise.
 #
-# Why this exists: SKILL.md used to send every comment-only fix commit through a subagent
-# review pass, turning prose cleanup into multi-round review spirals. For a comment-only
-# fix commit in a plain .R-source package, two mechanical properties settle whether a
-# subagent round is owed: every touched file is a modified .R file whose AST parses
-# identically with comments dropped, and no comment hunk grew (whether full-line `#`,
-# `@noRd` roxygen `#'`, or an inline trailing `#` comment on a code line).
+# Why this exists: SKILL.md used to send every review-round comment-fix commit through a
+# subagent pass, turning prose cleanup into multi-round review spirals. For a review-round
+# comment-only fix commit on a plain .R-source package, two mechanical properties settle
+# whether a subagent code pass is owed: every touched file is a modified .R file whose AST
+# parses identically with comments dropped, and no documented help text or NAMESPACE-affecting
+# roxygen tag changed. Comment length is intentionally not restricted, because restoring a
+# missing detail requested by a reviewer legitimately adds lines.
 #
 # Design: resolves the git repository top-level once (`git rev-parse --show-toplevel`) so
 # invocations from subdirectories behave identically to the repo root, then inspects `<sha>`
 # against its single parent `<sha>^`:
 #   1. Rejects non-commits, root commits, merge commits, empty commits, file additions/
 #      deletions/renames, mode-only commits (0 content diff hunks), and any file not ending
-#      in `.R` / `.r` (so a public roxygen edit whose regenerated `man/*.Rd` or `NAMESPACE`
-#      was staged fails loudly as not comment-only and goes to review). Uses
-#      `-c core.quotepath=false` so non-ASCII paths are not C-quoted.
+#      in `.R` / `.r` (so regenerated `man/*.Rd` or `NAMESPACE` fail loudly as not
+#      comment-only and go to review). Uses `-c core.quotepath=false` so non-ASCII paths
+#      are not C-quoted.
 #   2. Reads `<sha>^:<path>` and `<sha>:<path>` (stripping trailing `\r` for CRLF files),
 #      parses both with `keep.source = FALSE`, and requires `identical(as.list(old),
 #      as.list(new))`, catching any change to executable code, string literals (including
 #      `"# ..."` and raw strings), or syntax.
-#   3. Parses both versions with `keep.source = TRUE`, reads `COMMENT` token line numbers
-#      from `getParseData()`, and requires `new_comments <= old_comments` for every
-#      `git diff -U0` hunk (preventing deletions in one block from hiding growth in
-#      another; since every hunk has `new <= old`, the file total cannot grow either).
+#   3. Parses both versions with `keep.source = TRUE`, locates real `COMMENT` tokens via
+#      `getParseData()` (ignoring `#'` inside multiline string literals), groups contiguous
+#      `#'` roxygen lines into blocks, and verifies that:
+#      (a) all documented roxygen blocks (blocks lacking `@noRd`) are identical in text and
+#          relative position across top-level expressions (catching help-text edits even when
+#          `devtools::document()` has not regenerated `man/*.Rd`, as well as adding/removing
+#          `@noRd`, splitting a documented block, or moving it to another object); and
+#      (b) any NAMESPACE, Collate, or eval roxygen tags inside `@noRd` blocks (`@export*`,
+#          `@S3method`, `@import*`, `@rawNamespace`, `@useDynLib`, `@include`, `@eval*`,
+#          including multiline continuations) are identical.
 #
 # What this does not check:
-#   - Whether an edited roxygen tag would dirty `man/*.Rd` or `NAMESPACE` if
-#     `devtools::document()` has not yet been run -- run the CRAN gate's `document()` step
-#     first so any regenerated `.Rd` / `NAMESPACE` is already committed.
+#   - Whether the commit was actually requested by a review (apply this check only to
+#     review-round comment-fix commits, not to a PR's initial implementation commits).
+#   - Cross-file `@inheritParams` pulling prose from a `@noRd` helper block into another
+#     file's exported help page.
 #   - Generated / literate (`litr`) packages whose source is `.Rmd` and whose rebuild writes
 #     `.Rmd`, `<pkg>/R/*.R`, `<pkg>/DESCRIPTION`, and `docs/*`: this script accepts `.R`/`.r`
 #     files only, so it applies to plain `.R`-source packages.
 #
 # Run the negative control first: Rscript scripts/check-comment-commit.R --self-test
 # It builds a throwaway git repo in tempdir() with valid comment-only commits (including
-# CRLF, non-ASCII paths, lowercase `.r`, blank line above a comment, and `@noRd` roxygen)
-# and planted defects (code edits, string edits, comment growth, inline trailing comments,
-# cross-hunk growth run from both repo root and a subdirectory, non-.R files, added files,
-# mode-only commits, empty commits, merge/root commits, and bad CLI arguments).
+# lengthening comments / @noRd roxygen, CRLF, non-ASCII paths, lowercase `.r`, and `#'`
+# inside a multiline string literal) and planted defects (code edits, string edits,
+# documented help-text edits/additions/deletions, removing/adding `@noRd`, splitting or
+# moving a documented block, NAMESPACE/Collate tags inside `@noRd` blocks, subdirectory runs,
+# non-.R files, added files, mode-only commits, empty commits, merge/root commits, and bad
+# CLI arguments).
 
 git_run <- function(repo, args) {
   err_file <- tempfile("git-err-")
@@ -73,42 +84,59 @@ parse_ast <- function(lines) {
   )
 }
 
-comment_lines_from_parse <- function(lines) {
+NS_TAG_RE <- paste0(
+  "^[[:space:]]*#'[[:space:]]*@",
+  "(export|exportClass|exportMethod|exportPattern|exportS3Method|S3method|",
+  "import|importClassesFrom|importFrom|importMethodsFrom|",
+  "rawNamespace|useDynLib|include|eval|evalRd|evalNamespace)",
+  "([[:space:]]|$)"
+)
+
+roxygen_signature <- function(lines) {
   pd <- tryCatch(
     getParseData(parse(text = lines, keep.source = TRUE)),
     error = function(e) NULL
   )
-  if (is.null(pd) || !nrow(pd)) return(integer(0))
-  pd$line1[pd$token == "COMMENT"]
-}
-
-parse_hunks <- function(diff_lines) {
-  hdrs <- diff_lines[grepl("^@@ -[0-9]+", diff_lines)]
-  if (!length(hdrs)) {
-    return(data.frame(old_start = integer(0), old_len = integer(0),
-                      new_start = integer(0), new_len = integer(0)))
+  if (is.null(pd) || !nrow(pd)) {
+    return(list(doc_blocks = list(), ns_tags = list()))
   }
-  re <- "^@@ -([0-9]+)(?:,([0-9]+))? \\+([0-9]+)(?:,([0-9]+))? @@"
-  m <- regexec(re, hdrs, perl = TRUE)
-  parts <- regmatches(hdrs, m)
-  keep <- lengths(parts) >= 5L
-  parts <- parts[keep]
-  if (!length(parts)) {
-    return(data.frame(old_start = integer(0), old_len = integer(0),
-                      new_start = integer(0), new_len = integer(0)))
+  comment_lines <- sort(unique(pd$line1[pd$token == "COMMENT"]))
+  rox_lines <- comment_lines[grepl("^[[:space:]]*#'", lines[comment_lines])]
+  if (!length(rox_lines)) {
+    return(list(doc_blocks = list(), ns_tags = list()))
   }
-  parse_len <- function(s) if (nzchar(s)) as.integer(s) else 1L
-  data.frame(
-    old_start = vapply(parts, function(p) as.integer(p[2]), integer(1)),
-    old_len   = vapply(parts, function(p) parse_len(p[3]),  integer(1)),
-    new_start = vapply(parts, function(p) as.integer(p[4]), integer(1)),
-    new_len   = vapply(parts, function(p) parse_len(p[5]),  integer(1))
-  )
-}
 
-count_in_span <- function(line_nums, start, len) {
-  if (len <= 0L || !length(line_nums)) return(0L)
-  sum(line_nums >= start & line_nums < start + len)
+  top_exprs <- pd[pd$parent == 0L & pd$token != "COMMENT", , drop = FALSE]
+  top_starts <- sort(unique(top_exprs$line1))
+
+  grp <- cumsum(c(TRUE, diff(rox_lines) != 1L))
+  blocks <- split(rox_lines, grp)
+
+  doc_blocks <- list()
+  ns_tags <- list()
+  for (bl in blocks) {
+    txt <- lines[bl]
+    anchor <- sum(top_starts <= bl[1])
+    has_nord <- any(grepl("^[[:space:]]*#'[[:space:]]*@noRd([[:space:]]|$)", txt))
+    if (!has_nord) {
+      doc_blocks[[length(doc_blocks) + 1L]] <- list(anchor = anchor, lines = txt)
+    } else {
+      ns_lines <- character(0)
+      in_ns <- FALSE
+      for (ln in txt) {
+        if (grepl(NS_TAG_RE, ln)) {
+          in_ns <- TRUE
+        } else if (grepl("^[[:space:]]*#'[[:space:]]*@[A-Za-z]", ln)) {
+          in_ns <- FALSE
+        }
+        if (in_ns) ns_lines <- c(ns_lines, ln)
+      }
+      if (length(ns_lines)) {
+        ns_tags[[length(ns_tags) + 1L]] <- list(anchor = anchor, lines = ns_lines)
+      }
+    }
+  }
+  list(doc_blocks = doc_blocks, ns_tags = ns_tags)
 }
 
 check_commit <- function(sha, repo = ".") {
@@ -194,26 +222,24 @@ check_commit <- function(sha, repo = ".") {
       next
     }
 
-    old_cl <- comment_lines_from_parse(old_lines)
-    new_cl <- comment_lines_from_parse(new_lines)
     diff_res <- git_run(top, c("diff", "--no-ext-diff", "--no-color", "-U0",
                                parent_sha, full_sha, "--", path))
     if (diff_res$status != 0L) {
       add(sprintf("%s  could not compute unified-0 diff", path))
       next
     }
-    hunks <- parse_hunks(diff_res$out)
-    if (!nrow(hunks)) {
+    if (!any(grepl("^@@ -[0-9]+", diff_res$out))) {
       add(sprintf("%s  no content diff hunks (mode-only or empty diff)", path))
       next
     }
-    for (k in seq_len(nrow(hunks))) {
-      oc <- count_in_span(old_cl, hunks$old_start[k], hunks$old_len[k])
-      nc <- count_in_span(new_cl, hunks$new_start[k], hunks$new_len[k])
-      if (nc > oc) {
-        add(sprintf("%s:%d  comment hunk grew (%d -> %d comment line(s))",
-                    path, hunks$new_start[k], oc, nc))
-      }
+
+    old_rox <- roxygen_signature(old_lines)
+    new_rox <- roxygen_signature(new_lines)
+    if (!identical(old_rox$doc_blocks, new_rox$doc_blocks)) {
+      add(sprintf("%s  documented roxygen help text changed (non-@noRd #' block)", path))
+    }
+    if (!identical(old_rox$ns_tags, new_rox$ns_tags)) {
+      add(sprintf("%s  roxygen NAMESPACE/Collate/eval tag changed inside @noRd block", path))
     }
   }
 
@@ -227,8 +253,10 @@ run <- function(sha, repo = ".", quiet = FALSE) {
       cat(paste0("  ", r$problems, collapse = "\n"), "\n", sep = "")
       cat(sprintf("\nNOT COMMENT-ONLY: %s failed the mechanical comment-commit check.\n", sha))
     } else {
-      cat(sprintf("OK: %s is comment-only across %d .R file(s) (identical AST, no comment growth).\n",
-                  sha, length(r$files)))
+      cat(sprintf(
+        "OK: %s is comment-only across %d .R file(s) (identical AST, no documented help-text or NAMESPACE tag edits).\n",
+        sha, length(r$files)
+      ))
     }
   }
   r
@@ -287,15 +315,25 @@ self_test <- function() {
   g("config", "core.quotepath", "true")
 
   base_r <- c(
+    "#' Exported estimator",
+    "#' @param x Numeric vector.",
+    "#' @return Numeric vector.",
+    "#' @export",
+    "est <- function(x) {",
+    "  .helper(x)",
+    "}",
+    "",
     "#' Internal helper",
     "#' @param x Numeric vector.",
+    "#' @importFrom stats",
+    "#'   median",
     "#' @keywords internal",
     "#' @noRd",
     ".helper <- function(x) {",
     "  # Block A line 1",
     "  # Block A line 2",
-    "  # Block A line 3",
-    "  msg <- \"# literal hash\"",
+    "  msg <- \"# literal hash",
+    "#' not a roxygen block\"",
     "  y <- x + 1",
     "  # Block B line 1",
     "  y * 2",
@@ -312,27 +350,38 @@ self_test <- function() {
 
   ## Valid commits (must pass with 0 problems).
   sha_del <- make_case("ok-del", function() {
-    commit_file("R/helper.R", base_r[-8], "delete one comment line")
+    commit_file("R/helper.R", base_r[-17], "delete one comment line")
   })
   sha_repl <- make_case("ok-repl", function() {
     x <- base_r
-    x[2] <- "#' @param x Finite numeric vector."
-    x[11] <- "  # Block B revised in place"
+    x[10] <- "#' @param x Finite numeric vector."
+    x[21] <- "  # Block B revised in place"
     commit_file("R/helper.R", x, "replace @noRd roxygen and comment in place")
   })
+  sha_grow_comment <- make_case("ok-grow-comment", function() {
+    x <- append(base_r, "  # Block B line 2 restored per review", after = 21)
+    commit_file("R/helper.R", x, "lengthen plain comment block per review")
+  })
+  sha_grow_nord <- make_case("ok-grow-nord", function() {
+    x <- append(base_r, "#' @details Restored invariant note.", after = 10)
+    commit_file("R/helper.R", x, "lengthen @noRd roxygen block per review")
+  })
+  sha_inline <- make_case("ok-inline", function() {
+    x <- base_r; x[20] <- "  y <- x + 1  # clarified unit offset"
+    commit_file("R/helper.R", x, "add inline trailing comment")
+  })
   sha_blank_above <- make_case("ok-blank-above", function() {
-    ## Inserting a blank line right before line 11 (# Block B line 1) catches an
-    ## off-by-one `<=` in count_in_span(), which would falsely include line 11.
-    x <- append(base_r, "", after = 10)
-    commit_file("R/helper.R", x, "insert blank line immediately before comment")
+    x <- append(base_r, "", after = 20)
+    commit_file("R/helper.R", x, "insert blank line above plain comment")
   })
   sha_comments_only_file <- make_case("ok-comments-only", function() {
     commit_file("R/only_comments.R", c("# header 1", "# header 2"), "seed comment file")
-    commit_file("R/only_comments.R", c("# header 1 revised"), "shorten comment-only file")
+    commit_file("R/only_comments.R", c("# header 1 revised"), "edit comment-only file")
   })
   sha_crlf_ok <- make_case("ok-crlf", function() {
     commit_file("R/crlf.R", c("# old", "f <- function(x) x + 1"), "seed crlf", sep = "\r\n")
-    commit_file("R/crlf.R", c("# new", "f <- function(x) x + 1"), "edit crlf", sep = "\r\n")
+    commit_file("R/crlf.R", c("# old", "# added", "f <- function(x) x + 1"),
+                "edit crlf", sep = "\r\n")
   })
   sha_nonascii_ok <- make_case("ok-nonascii", function() {
     rel <- "R/caf\u00e9.R"
@@ -346,31 +395,58 @@ self_test <- function() {
 
   ## Defect commits (must fail with specific messages).
   sha_code <- make_case("bad-code", function() {
-    x <- base_r; x[10] <- "  y <- x + 2"
+    x <- base_r; x[20] <- "  y <- x + 2"
     commit_file("R/helper.R", x, "change executable code")
   })
   sha_str <- make_case("bad-str", function() {
-    x <- base_r; x[9] <- "  msg <- \"# changed literal\""
+    x <- base_r; x[18] <- "  msg <- \"# changed literal"
     commit_file("R/helper.R", x, "change string literal containing hash")
   })
-  sha_grow <- make_case("bad-grow", function() {
-    x <- append(base_r, "  # Block B line 2 added", after = 11)
-    commit_file("R/helper.R", x, "lengthen comment block")
+  sha_doc_edit <- make_case("bad-doc-edit", function() {
+    x <- base_r; x[2] <- "#' @param x Non-empty numeric vector."
+    commit_file("R/helper.R", x, "edit exported help text")
   })
-  sha_inline <- make_case("bad-inline", function() {
-    x <- base_r; x[10] <- "  y <- x + 1  # added inline comment"
-    commit_file("R/helper.R", x, "add inline trailing comment")
+  sha_doc_add <- make_case("bad-doc-add", function() {
+    x <- append(base_r, "#' @details Extra help sentence.", after = 3)
+    commit_file("R/helper.R", x, "add sentence to exported help text")
   })
-  sha_cross_hunk <- make_case("bad-cross-hunk", function() {
-    ## Deletes 2 lines in Block A (net -1 total) while adding 1 line in Block B.
-    x <- base_r[-c(7, 8)]
-    x <- append(x, "  # Block B line 2 hidden growth", after = 9)
-    commit_file("R/helper.R", x, "delete in block A while growing block B")
+  sha_doc_del <- make_case("bad-doc-del", function() {
+    commit_file("R/helper.R", base_r[-3], "delete line from exported help text")
   })
-  sha_crlf_grow <- make_case("bad-crlf-grow", function() {
-    commit_file("R/crlf2.R", c("# old", "f <- function(x) x + 1"), "seed crlf2", sep = "\r\n")
-    commit_file("R/crlf2.R", c("# old", "# extra", "f <- function(x) x + 1"),
-                "grow crlf2", sep = "\r\n")
+  sha_doc_new_block <- make_case("bad-doc-new-block", function() {
+    x <- append(base_r, c("#' Undocumented helper turned documented", ""), after = 7)
+    commit_file("R/helper.R", x, "add new non-@noRd roxygen block")
+  })
+  sha_drop_nord <- make_case("bad-drop-nord", function() {
+    commit_file("R/helper.R", base_r[-14], "remove @noRd making internal block documented")
+  })
+  sha_add_nord <- make_case("bad-add-nord", function() {
+    x <- append(base_r, "#' @noRd", after = 4)
+    commit_file("R/helper.R", x, "add @noRd to previously documented block")
+  })
+  sha_split_doc <- make_case("bad-split-doc", function() {
+    x <- append(base_r, "", after = 2)
+    commit_file("R/helper.R", x, "split documented roxygen block with blank line")
+  })
+  sha_move_doc <- make_case("bad-move-doc", function() {
+    doc <- base_r[1:4]
+    rest <- base_r[-(1:4)]
+    x <- c(rest, "", doc)
+    commit_file("R/helper.R", x, "move documented roxygen block past code")
+  })
+  sha_ns_tag <- make_case("bad-ns-tag", function() {
+    x <- base_r; x[12] <- "#'   mean"
+    commit_file("R/helper.R", x, "edit multiline @importFrom inside @noRd block")
+  })
+  sha_ns_add <- make_case("bad-ns-add", function() {
+    x <- append(base_r, "#' @export", after = 13)
+    commit_file("R/helper.R", x, "add @export inside @noRd block")
+  })
+  sha_crlf_doc <- make_case("bad-crlf-doc", function() {
+    commit_file("R/crlf2.R", c("#' Old title", "f <- function(x) x + 1"),
+                "seed crlf2", sep = "\r\n")
+    commit_file("R/crlf2.R", c("#' New title", "f <- function(x) x + 1"),
+                "edit crlf2 doc", sep = "\r\n")
   })
   sha_non_r <- make_case("bad-non-r", function() {
     commit_file("man/helper.Rd", c("\\name{helper}", "\\title{Old}"), "seed Rd")
@@ -391,9 +467,9 @@ self_test <- function() {
   })
   sha_merge <- make_case("bad-merge", function() {
     g("checkout", "-q", "-b", "side-a", base_sha)
-    commit_file("R/helper.R", base_r[-8], "side a")
+    commit_file("R/helper.R", base_r[-17], "side a")
     g("checkout", "-q", "-b", "side-b", base_sha)
-    x <- base_r; x[11] <- "  # Block B side b"
+    x <- base_r; x[21] <- "  # Block B side b"
     commit_file("R/helper.R", x, "side b")
     g("merge", "-q", "--no-ff", "side-a", "-m", "merge commit")
     trimws(g("rev-parse", "HEAD")[1])
@@ -413,16 +489,30 @@ self_test <- function() {
       has_prob(sha_code, "executable code changed"),
     "catches string literal edit containing `#`" =
       has_prob(sha_str, "executable code changed"),
-    "catches lengthened comment block" =
-      has_prob(sha_grow, "comment hunk grew"),
-    "catches inline trailing comment added to code line" =
-      has_prob(sha_inline, "comment hunk grew"),
-    "catches per-hunk growth disguised by deletions elsewhere" =
-      has_prob(sha_cross_hunk, "comment hunk grew"),
-    "catches per-hunk growth when invoked from a subdirectory (R/)" =
-      has_prob(sha_cross_hunk, "comment hunk grew", repo_dir = file.path(d, "R")),
-    "catches CRLF comment growth" =
-      has_prob(sha_crlf_grow, "comment hunk grew"),
+    "catches edit to exported roxygen help text" =
+      has_prob(sha_doc_edit, "documented roxygen help text changed"),
+    "catches added line in exported roxygen help text" =
+      has_prob(sha_doc_add, "documented roxygen help text changed"),
+    "catches deleted line in exported roxygen help text" =
+      has_prob(sha_doc_del, "documented roxygen help text changed"),
+    "catches brand-new non-@noRd roxygen block" =
+      has_prob(sha_doc_new_block, "documented roxygen help text changed"),
+    "catches removing @noRd from an internal block" =
+      has_prob(sha_drop_nord, "documented roxygen help text changed"),
+    "catches adding @noRd to a documented block" =
+      has_prob(sha_add_nord, "documented roxygen help text changed"),
+    "catches splitting a documented roxygen block" =
+      has_prob(sha_split_doc, "documented roxygen help text changed"),
+    "catches moving a documented roxygen block across code" =
+      has_prob(sha_move_doc, "documented roxygen help text changed"),
+    "catches editing multiline @importFrom inside @noRd block" =
+      has_prob(sha_ns_tag, "NAMESPACE/Collate/eval tag changed"),
+    "catches adding @export inside @noRd block" =
+      has_prob(sha_ns_add, "NAMESPACE/Collate/eval tag changed"),
+    "catches documented help-text edit when invoked from a subdirectory (R/)" =
+      has_prob(sha_doc_edit, "documented roxygen help text changed", repo_dir = file.path(d, "R")),
+    "catches CRLF documented help-text edit" =
+      has_prob(sha_crlf_doc, "documented roxygen help text changed"),
     "catches modification to non-.R file (man/helper.Rd)" =
       has_prob(sha_non_r, "not an .R file"),
     "catches newly added .R file (status A)" =
@@ -440,11 +530,16 @@ self_test <- function() {
   )
 
   clean_cases <- c(
-    "accepts deleting a comment line" = is_clean(sha_del),
-    "accepts replacing comment and @noRd roxygen lines in place" = is_clean(sha_repl),
-    "accepts inserting blank line immediately above a comment" = is_clean(sha_blank_above),
-    "accepts shortening a comments-only .R file" = is_clean(sha_comments_only_file),
-    "accepts valid CRLF comment-only edit" = is_clean(sha_crlf_ok),
+    "accepts deleting a plain comment line" = is_clean(sha_del),
+    "accepts replacing plain comment and @noRd roxygen lines in place" = is_clean(sha_repl),
+    "accepts lengthening a plain comment block (restoring requested detail)" =
+      is_clean(sha_grow_comment),
+    "accepts lengthening an @noRd roxygen block (restoring requested detail)" =
+      is_clean(sha_grow_nord),
+    "accepts adding an inline trailing `#` comment" = is_clean(sha_inline),
+    "accepts inserting blank line above a plain comment" = is_clean(sha_blank_above),
+    "accepts editing a comments-only .R file" = is_clean(sha_comments_only_file),
+    "accepts valid CRLF comment-only edit (including growth)" = is_clean(sha_crlf_ok),
     "accepts valid edit on non-ASCII filename under core.quotepath=true" =
       is_clean(sha_nonascii_ok),
     "accepts valid edit on lowercase .r file" = is_clean(sha_lower_r_ok)
