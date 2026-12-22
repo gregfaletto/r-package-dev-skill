@@ -189,7 +189,7 @@ verify, action items in priority order. Report no cosmetic items, for the reason
 **When a later round follows a scope expansion, scope it to the addition, not to the whole
 document.** A full re-read of a plan that grew finds the text drift the growth caused — real,
 but bookkeeping; a round aimed at the new milestone finds whether the new work is sound. Build
-and run that milestone rather than reading it: a plan on its fourth round with a new milestone
+and run that milestone rather than reading it: a plan on a later round with a new milestone
 is a first-round plan for that milestone. **Say in your verdict what you scoped to**, so the
 orchestrator knows what was not re-read.
 

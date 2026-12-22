@@ -3,8 +3,8 @@
 > **Orchestrator:** spawn a subagent (see `references/harness-notes.md`) after the CRAN gate
 > passes and the implementation commits are on the feature branch, but **before**
 > pushing or opening the PR — that is the default. A review round re-runs this same brief
-> against the open PR, and SKILL.md stages 7 and 8 run it before a push, on the PR-description
-> draft and every commit since the last review pass; say which you are spawning.
+> against the open PR when code, tests, or metadata changed, and SKILL.md stages 7 and 8 run
+> its draft-review pass before a push when late commits owe one; say which you are spawning.
 > Brief it with: the branch name, the SHA of the implementation commit (so empirical
 > checks are reproducible), the path to the ExecPlan, every pre-implementation plan-review
 > round and the author's response to it (`.plans/<branch>/plan_review*.md`, so it doesn't
@@ -790,7 +790,7 @@ author cannot catch this: "I applied everything" is unfalsifiable from the insid
 **Scope added after a round has not been reviewed, whatever the round number says.** Blockers
 concentrate hard in the milestone written *after* the last empirical build ran — in one cycle
 every blocker from two independent passes landed in exactly that milestone, twice running.
-A plan on its fourth round with a new milestone is a first-round plan for that milestone;
+A plan on a later round with a new milestone is a first-round plan for that milestone;
 build and run it rather than reading it.
 
 **A guard whose own text concedes a boundary owes a contract, not just one more assertion.**
@@ -799,9 +799,9 @@ false earns it, and a complete revert satisfying every check is not a documentat
 But a header saying its checks are lexical and that a lexical guardrail *has* a boundary has
 told you the set can grow forever, one evasion at a time, each addition justified on its own.
 **The concession is a hedge word, so grep for it** rather than judging by ear whether a given
-hedge counts — over the guard's own header and over the diff's added lines, with the exclusion
-pathspec from the top of this brief and no `-n`, for the reasons the positional-reference grep
-states:
+hedge counts — over the guard's own header and over the diff's added lines (in round 2 and
+later, scope to `git diff <prior-sha>..HEAD`), with the exclusion pathspec from the top of
+this brief and no `-n`, for the reasons the positional-reference grep states:
 
     git diff origin/main -- ':(exclude)<pkg>/**' ':(exclude)docs/**' \
       | grep '^+' \

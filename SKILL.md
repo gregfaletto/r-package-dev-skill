@@ -246,6 +246,18 @@ included; a deferral gets criterion 14's (a)/(b)/(c).
 item in the findings file and prints any the response does not name — including numbered
 verifications in § 4, which have been skipped while §§ 1–3 and § 5 were covered.
 
+**When a review flags a comment or `@noRd` roxygen line, fix only the flagged sentence and
+delete before correcting.** An older false claim noticed nearby goes to the repo's tracking
+issue as a note, not into the PR. When a comment's factual claim may be false and adds little,
+**delete it first** rather than correcting it; failing deletion, replace it in place without
+lengthening it. On a plain `.R`-source package, check a comment-only fix commit mechanically
+instead of spawning a subagent round:
+`Rscript <skill-root>/scripts/check-comment-commit.R <sha>`. It verifies that every touched
+file is a modified `.R` file whose code parses identically with comments dropped and that no
+comment hunk grew. A commit that passes this check gets no post-execution pass and no stage 7
+draft review. (In a generated `litr` package, comment fixes edit the source `.Rmd` and rebuild
+`<pkg>/` and `docs/`, so this `.R`-only script does not apply.)
+
 **Version each response like the findings file it answers, and never overwrite an earlier
 one** — `references/execplan.md`, search it for `A later round appends`.
 
@@ -282,18 +294,19 @@ Draft the body in the PR-description file
 only the text under `# Suggested body` to `--body-file`. Then queue and artifact upkeep —
 closed issues out of the queue doc, merged branches' `.plans/<branch>/` folders removed.
 
-**Before pushing, get late code changes reviewed.** If any commit landed after the last
-review pass touching code, tests, or package metadata (`R/`, `src/`, `tests/`, `NAMESPACE`,
-`DESCRIPTION`, `vignettes/`) — other than a comment-only fix verified with
+**Before pushing, get late changes reviewed when owed.** If any commit landed after the last
+review pass touching code, tests, package metadata (`R/`, `src/`, `tests/`, `NAMESPACE`,
+`DESCRIPTION`, or the `.Rmd` source of a generated package), or user-facing docs (`NEWS.md`,
+`vignettes/`, `man/*.Rd`) — excluding `.R` comment-only fix commits verified with
 `check-comment-commit.R` — spawn a fresh post-execution reviewer over the PR-description
 draft and those commits (`<last-reviewed-sha>..HEAD`), asking whether any change, or a copy
 elsewhere of a claim it modifies, crosses the bar that
 [its § Severity classification](references/subagents/post-exec-reviewer.md#severity-classification)
 sets for that kind of text. Its output is the post-execution review's next `_v#`, answered as
 stage 6 answers a round. A fix to code or tests that it prompts gets the same review before
-the push, and a fix to text does not. When no commit touching those files landed after
-stage 6 converged, verify the PR-description draft mechanically (criterion 17, criterion 18
-word and section counts, and public-text check) without spawning another subagent.
+the push, and a fix to text does not. When no such commit landed after stage 6 converged,
+verify the PR-description draft mechanically (criterion 17, criterion 18 word and section
+counts, and public-text check) without spawning another subagent.
 
 Then push and open the PR targeting `main`.
 
@@ -330,26 +343,24 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
 - **Re-derive every claim a command settles at the new final commit** (criterion 17).
   Everything in the PR body was measured at a commit that is no longer the tip; re-count the
   body itself (criterion 18) if you edited it, and correct any number that moved.
-- **Fix only the flagged sentence in a comment, and delete before correcting.** When a review
-  flags a comment or `@noRd` roxygen line, change only that sentence; an older false claim
-  found nearby goes to the repo's tracking issue as a note, not into the PR. When a comment's
-  factual claim may be false and adds little, **delete it first** rather than correcting it.
-  Failing deletion, replace it in place — a correction to a comment may not lengthen it.
-- **Check a comment-only fix commit mechanically instead of spawning a subagent:** run
-  `Rscript <skill-root>/scripts/check-comment-commit.R <sha>`. It verifies that every touched
-  file is a modified `.R` file whose code parses identically with comments dropped and that no
-  comment hunk grew. A commit that passes this check gets no post-execution pass and no
-  stage 7 draft review.
+- **Apply [stage 6's comment-fix rules](#6-review-the-implementation)** when a review flags a
+  comment or `@noRd` roxygen line: change only the flagged sentence (older nearby claims go to
+  the tracking issue), delete before correcting, and verify comment-only `.R` fix commits
+  mechanically with `check-comment-commit.R`.
 - **Then ask whether a fresh post-execution pass is owed.** The bar is what the new commits
-  touched: **executable code or test changes** under `R/`, `src/`, or `tests/` — any commit
-  that fails `check-comment-commit.R` — earn a fresh delta-only post-execution pass (plus the
-  sentinel's post-implementation pass, converging as stage 6 does and capped at 3 rounds).
-  Commits confined to comments passing `check-comment-commit.R` earn no subagent round. Other
-  prose commits (`man/*.Rd`, `NEWS.md`, vignettes, the PR body) do not earn a full pass;
-  check them mechanically (or run stage 7's draft review only if user-facing `NEWS.md` or
-  vignette claims changed). When the new commits answer a claim that has now been corrected
-  more than once, the round to ask for is
-  [the narrow one stage 6 describes](#6-review-the-implementation), not another full pass.
+  touched:
+  - **Code, tests, or package metadata** (`R/`, `src/`, `tests/`, `NAMESPACE`, `DESCRIPTION`,
+    or the `.Rmd` source of a generated package) — including any `R/` or `tests/` commit that
+    fails `check-comment-commit.R` — earn a fresh delta-only post-execution pass plus the
+    sentinel's post-implementation pass, converging as stage 6 does (capped at 3 rounds).
+  - **Comment-only `.R` fix commits** passing `check-comment-commit.R` earn **no** subagent
+    round (no post-execution pass and no stage 7 draft review).
+  - **User-facing prose commits** (`NEWS.md`, `vignettes/`, `man/*.Rd`) do not earn a full
+    pass; they get stage 7's draft review before the push. Edits confined to the PR body are
+    checked mechanically without spawning a subagent.
+  When the new commits answer a claim that has now been corrected more than once, the round to
+  ask for is [the narrow one stage 6 describes](#6-review-the-implementation), not another
+  full pass.
 - **Hand back again rather than merging** — still without promising automatic wakeup; a review
   round does not change the Governance field.
 
