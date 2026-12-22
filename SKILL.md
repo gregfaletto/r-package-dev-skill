@@ -230,8 +230,8 @@ while the plan recorded them as applied. Every numbered item gets a disposition,
 included; a deferral gets criterion 14's (a)/(b)/(c).
 
 **Check every response against its findings file before the next round or the push:**
-`Rscript <skill-root>/scripts/check-response.R <findings> <response>`. It lists every numbered
-item in the findings file and flags any the response does not name — including numbered
+`Rscript <skill-root>/scripts/check-response.R <findings> <response>`. It checks every numbered
+item in the findings file and prints any the response does not name — including numbered
 verifications in § 4, which have been skipped while §§ 1–3 and § 5 were covered.
 
 **Version each response like the findings file it answers, and never overwrite an earlier
