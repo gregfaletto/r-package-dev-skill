@@ -668,25 +668,31 @@ in argument evaluation order, error precedence, warnings, attributes, or RNG con
 past line-by-line review. Compare base and head empirically:
 
 1. **Export the whole base and head trees** with `git archive` into separate directories under
-   `<scratch>/` (e.g., `tree-base/` and `tree-head/`). Never copy only `DESCRIPTION`,
-   `NAMESPACE`, and `R/` — packages with compiled `src/`, `data/`, `R/sysdata.rda`, or `inst/`
-   will fail to load or silently miss assets. Delete `tree-base/` and `tree-head/` before
-   finishing.
+   `<scratch>/` (e.g., `tree-base/` and `tree-head/`). Base is `git merge-base <target> HEAD`,
+   where `<target>` is the branch the PR merges into; that branch's tip can carry other PRs'
+   changes. Never copy only `DESCRIPTION`, `NAMESPACE`, and `R/` — packages with compiled
+   `src/`, `data/`, `R/sysdata.rda`, or `inst/` will fail to load or silently miss assets.
+   Delete `tree-base/` and `tree-head/` before finishing.
 2. **Run base and head in two separate R processes**, calling `pkgload::load_all()` on each
    exported tree (or its `<pkg>/` subdirectory in a generated package), saving every probe
    result with `saveRDS()`, and comparing in a third process so namespaces cannot bleed across
-   versions.
+   versions. If the code starts worker processes (`parallel::makeCluster()`, `future`
+   multisession), install each tree into its own library and load it from there instead:
+   workers load the installed package, so under `load_all()` both sides run the same release.
 3. **Compare with `identical()`** on the same machine, R version, and BLAS (not a tolerance,
    unless intentional floating-point reordering such as vectorization is explicitly declared).
-4. **Probe valid inputs, invalid inputs, and bad values passed to arguments documented as
-   ignored in the active mode** — a grid of valid inputs alone misses a refactor that newly
-   evaluates an ignored argument or changes which validator fires first.
+   Run base a second time and compare the two base runs first: whatever differs there (an
+   environment on a formula or `terms` object, an unseeded draw) is not the PR's, so strip only
+   that part from both sides before comparing base with head.
+4. **Probe valid inputs, invalid inputs, and arguments documented as ignored in the active
+   mode.** Give each ignored argument an expression that fails when evaluated, such as
+   `B = stop("evaluated")`, as well as a bad value: a refactor that newly evaluates the
+   argument without checking it returns identical results for every bad value. A grid of valid
+   inputs alone also misses a change in which validator fires first.
 5. **Compare everything a caller can observe:** returned values, names and element order,
    class, attributes, warnings (text and order), errors (text, class, the call shown, and
    which check fires first when several inputs are invalid), and `.Random.seed` left behind.
-   Note any legitimate difference explicitly (for example, an environment attached to a
-   formula or `terms` object serialized from separate R processes, or raw `srcref`
-   attributes).
+   Note any legitimate difference explicitly (for example, raw `srcref` attributes).
 
 ### Visual plot inspection
 

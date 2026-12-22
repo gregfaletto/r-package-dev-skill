@@ -154,17 +154,16 @@ the tree (`man/`, `NAMESPACE`, build artifacts) and collide with lens 1's empiri
 `document` argument defaults to `NULL`, which re-runs roxygen whenever `DESCRIPTION`'s
 `RoxygenNote` matches the installed roxygen2 (roxygen2 8.0.0 moved that field to
 `Config/roxygen2/version`, which devtools 2.5.2 does not read, so whether it writes depends on
-installed versions rather than on a decision). Brief lens 3 to run `git status --porcelain`
-first: if the tree is clean, export `HEAD` with `git archive HEAD | tar -x -C` into
+installed versions rather than on a decision). Brief lens 3 to export `HEAD` with
+`git archive HEAD | tar -x -C` into
 `.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/` (never `git worktree`, which
 mutates shared `.git/worktrees/` metadata) and run the profile's § 3 test, check (with
 `document = FALSE`), and spell-check commands **from inside** that exported `tree/` directory
 — deleting the scratch copy on exit. § 3 carries whatever else this repo requires, such as a
 generated package subdirectory (`<pkg>/`); `document = FALSE` stays mandatory even in the
 isolated copy so out-of-date docs are reported as a finding rather than silently re-documented
-away. If the working tree is dirty, report the dirty state instead: `git archive HEAD` would
-silently check committed `HEAD` rather than the working tree sibling lenses read, while
-running in the shared tree would collide with them.
+away. A dirty tree is no reason to skip the run, or one stray file would cost the whole check:
+lens 3 still checks `HEAD`, and lists the uncommitted paths its results do not cover.
 
 ### Lens 1 — Core bug hunt
 
@@ -250,16 +249,18 @@ numerical correctness.** Look for:
    `tempdir()` for file writes in examples, tests, and vignettes; no `<<-` in user-facing
    paths.
 
-Be empirical: check `git status --porcelain` first. If clean, export `HEAD` with
-`git archive HEAD | tar -x -C` into
+Be empirical: from the repo root, export `HEAD` with `git archive HEAD | tar -x -C` into
 `.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/` and run the profile's § 3
 test, check (with `document = FALSE`), and spell-check commands **from inside** that exported
 `tree/` directory (preserving any generated `<pkg>/` subdirectory or flags § 3 specifies),
-never in the shared working tree where sibling lenses run. If the tree is dirty, report that
-rather than checking committed `HEAD` or colliding with siblings. The bars for reading what
-they print are in `references/cran-gate.md`, which you were handed; search it for
-`exits 0 on a run with NOTEs`, because a check that exits 0 is not a check that passed. Cite
-file:line for everything.
+never in the shared working tree where sibling lenses run. The exception is a § 3 command that
+calls git itself, such as a `git grep` guard or a check that makes its own `git archive`
+export: run it from the repo root. `tree/` is an ignored folder of the same repository, so
+from inside it git finds no tracked files and reports no error. If `git status --porcelain`
+prints anything, still run everything, and list those paths beside your results as not
+covered. The bars for reading what these commands print are in `references/cran-gate.md`,
+which you were handed; search it for `exits 0 on a run with NOTEs`, because a check that exits
+0 is not a check that passed. Cite file:line for everything.
 
 Report structure: verdict; roxygen issues; API inconsistencies; error-handling issues; S3
 dispatch and method consistency; test coverage gaps; naming and ergonomics; CRAN-policy and
