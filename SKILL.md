@@ -151,7 +151,7 @@ behavior.
 
 **Every findings file this stage produces gets a response beside it, named off the round it
 answers** — under the names [references/execplan.md](references/execplan.md#artifact-names)
-defines. Write them the way [stage 6](#6-review-the-implementation) writes its own: from the
+defines. Write and check them the way [stage 6](#6-review-the-implementation) does: from the
 findings files item by item, never from a subagent's returned summary, with every numbered
 item dispositioned. What the converging round leaves is what the post-execution reviewer
 later looks for by name.
@@ -228,6 +228,11 @@ organised around what you asked; a findings file is organised around what the re
 and they diverge exactly where you did not think to look. Items have been lost in that gap
 while the plan recorded them as applied. Every numbered item gets a disposition, "applied"
 included; a deferral gets criterion 14's (a)/(b)/(c).
+
+**Check every response against its findings file before the next round or the push:**
+`Rscript <skill-root>/scripts/check-response.R <findings> <response>`. It checks every numbered
+item in the findings file and prints any the response does not name — including numbered
+verifications in § 4, which have been skipped while §§ 1–3 and § 5 were covered.
 
 **Version each response like the findings file it answers, and never overwrite an earlier
 one** — `references/execplan.md`, search it for `A later round appends`.
@@ -418,6 +423,7 @@ issue tracker, not in a process doc.
 | **[references/adoption.md](references/adoption.md)** | Setting the skill up in a new package — deriving the profile field by field |
 | **[templates/PROFILE.md](templates/PROFILE.md)** | The profile form itself |
 | **[scripts/check-profile.R](scripts/check-profile.R)** — *run it, don't read it* | Checking a filled-in profile against the current template — every session, as the last act of Step 0, and again at adoption once the profile is filled in |
+| **[scripts/check-response.R](scripts/check-response.R)** — *run it, don't read it* | Checking that a response file names every numbered item in its findings file — after writing every response, before the next round or the push |
 
 ---
 
