@@ -175,5 +175,14 @@ Agent tool outright, disables hooks — including the workaround above — and s
 
 **On 2026-10-01 the Claude Code desktop app's PR monitor did not relay a review comment that
 another session had posted under the maintainer's account**, and the session answering reviews
-waited about two hours for it. The cause is unconfirmed. When reviews can arrive that way, poll
-`gh pr view <n> --json comments,reviews` instead of relying on the monitor.
+waited about two hours for it. The cause is unconfirmed. Follow
+[SKILL.md](../SKILL.md#8-answer-the-maintainers-review-round) and fetch comments directly
+instead of relying on the monitor.
+
+**On 2026-11-28 and again on 2026-12-16, Claude Code Auto-fix did not deliver a review posted
+as a PR conversation comment from the maintainer's own account**, even though `get_status`
+showed `auto_fix` and `address_comments` both true and `ReadNotifications` had nothing queued.
+The cause is unconfirmed. Follow the handoff and direct-fetch rules in
+[SKILL.md](../SKILL.md#7-close-the-loop-and-open-the-pr) and
+[stage 8](../SKILL.md#8-answer-the-maintainers-review-round) instead of promising automatic
+wakeup or relying on Auto-fix.
