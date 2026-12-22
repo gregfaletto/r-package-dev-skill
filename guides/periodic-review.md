@@ -96,11 +96,11 @@ Every brief must include, in this order:
   reaches nothing.
 - **The working-tree rules, verbatim, in every brief.** These agents run at the same time
   against one working tree and one HEAD, and the lenses put them to work in it: lens 1 is told
-  to write a small empirical test to verify, and lens 3 to run the test suite, the check, and
-  the spell check. So one agent is running `R CMD check` on a tree its siblings are writing
-  into, and none of them can see the others. The per-PR chain at least runs on a feature
-  branch whose work is already committed; this pass creates no branch at all, so whatever the
-  maintainer had checked out is what these agents share. Hand over:
+  to write a small empirical test to verify, and lens 3 exports `HEAD` into its scratch
+  directory to run tests, check, and spell check without touching the shared tree. None of
+  them can see the others. The per-PR chain at least runs on a feature branch whose work is
+  already committed; this pass creates no branch at all, so whatever the maintainer had
+  checked out is what these agents share. Hand over:
   - *Scratch files go in `.plans/code-review-{{DATE}}/scratch/<the basename of your report
     file>/`, never in `R/` or `tests/`. Create it if it is not there.* A stray `.R` under `R/`
     is sourced by `load_all()` and picked up by `R CMD check`; a stray test file runs in the
@@ -142,11 +142,12 @@ here can see. Why this is left as prose rather than made mechanical is recorded 
 **Reconcile as you brief: parts of that runbook are written for a pass that is allowed to
 write, and this one is not.** Its gate sequence opens with the formatter and
 `devtools::document()`, and its base check extracts the default branch with `git archive` to
-separate a pre-existing NOTE from a new one. Lens 3 runs the commands its own lens names and
-nothing else out of that file — there is no branch here for a base check to compare against,
-and a finding that predates this pass is this pass's subject, not its exemption. Its scratch
-paths are the per-PR cycle's for the same reason, keyed to a branch folder this pass never
-creates, so the ones above are the paths that hold here.
+separate a pre-existing NOTE from a new one. Lens 3 runs only the test, check, and spell-check
+commands below (isolating `HEAD` via `git archive`, not comparing against a base branch) —
+there is no feature branch here for a base check to compare against, and a finding that
+predates this pass is this pass's subject, not its exemption. Its scratch paths are the per-PR
+cycle's for the same reason, keyed to a branch folder this pass never creates, so the ones
+above are the paths that hold here.
 
 **Isolate lens 3's checks from the shared working tree.** `devtools::check()` can write into
 the tree (`man/`, `NAMESPACE`, build artifacts) and collide with lens 1's empirical runs. Its
@@ -154,14 +155,16 @@ the tree (`man/`, `NAMESPACE`, build artifacts) and collide with lens 1's empiri
 `RoxygenNote` matches the installed roxygen2 (roxygen2 8.0.0 moved that field to
 `Config/roxygen2/version`, which devtools 2.5.2 does not read, so whether it writes depends on
 installed versions rather than on a decision). Brief lens 3 to run `git status --porcelain`
-first: if the tree is clean, export `HEAD` with `git archive` (or a detached worktree) into
-its scratch directory (`.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/`) and
-run `test()`, **the profile's § 3 check invocation with `document = FALSE`**, and
-`spell_check_package()` against that isolated copy rather than the shared working tree —
-deleting the scratch copy on exit. (`document = FALSE` stays mandatory even in the isolated
-copy so out-of-date docs are reported as a finding rather than silently re-documented away.)
-If the working tree is dirty, report the dirty state rather than running checks across sibling
-lenses.
+first: if the tree is clean, export `HEAD` with `git archive HEAD | tar -x -C` into
+`.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/` (never `git worktree`, which
+mutates shared `.git/worktrees/` metadata) and run the profile's § 3 test, check (with
+`document = FALSE`), and spell-check commands **from inside** that exported `tree/` directory
+— deleting the scratch copy on exit. § 3 carries whatever else this repo requires, such as a
+generated package subdirectory (`<pkg>/`); `document = FALSE` stays mandatory even in the
+isolated copy so out-of-date docs are reported as a finding rather than silently re-documented
+away. If the working tree is dirty, report the dirty state instead: `git archive HEAD` would
+silently check committed `HEAD` rather than the working tree sibling lenses read, while
+running in the shared tree would collide with them.
 
 ### Lens 1 — Core bug hunt
 
@@ -247,14 +250,16 @@ numerical correctness.** Look for:
    `tempdir()` for file writes in examples, tests, and vignettes; no `<<-` in user-facing
    paths.
 
-Be empirical: run the test suite, the check (with `document = FALSE`), and the spell check in
-an isolated copy of `HEAD` exported via `git archive` (or a detached worktree) under your
-scratch directory (`.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/`), never in
-the shared working tree where sibling lenses run. Check `git status --porcelain` first; if the
-tree is dirty, report that rather than running checks across sibling lenses. The bars for
-reading what they print are in `references/cran-gate.md`, which you were handed; search it
-for `exits 0 on a run with NOTEs`, because a check that exits 0 is not a check that passed.
-Cite file:line for everything.
+Be empirical: check `git status --porcelain` first. If clean, export `HEAD` with
+`git archive HEAD | tar -x -C` into
+`.plans/code-review-{{DATE}}/scratch/03-api-and-practices/tree/` and run the profile's § 3
+test, check (with `document = FALSE`), and spell-check commands **from inside** that exported
+`tree/` directory (preserving any generated `<pkg>/` subdirectory or flags § 3 specifies),
+never in the shared working tree where sibling lenses run. If the tree is dirty, report that
+rather than checking committed `HEAD` or colliding with siblings. The bars for reading what
+they print are in `references/cran-gate.md`, which you were handed; search it for
+`exits 0 on a run with NOTEs`, because a check that exits 0 is not a check that passed. Cite
+file:line for everything.
 
 Report structure: verdict; roxygen issues; API inconsistencies; error-handling issues; S3
 dispatch and method consistency; test coverage gaps; naming and ergonomics; CRAN-policy and
@@ -383,7 +388,7 @@ the failed lenses, then re-synthesize from the full set.
 >    findings.
 > 2. **Real bugs, in priority order** — for each: severity (Major / High / Real-but-latent),
 >    file:line, what's wrong and what the fix is, how to verify (with a link to the empirical
->    reproduction the agent ran, if any).
+>    reproduction the agent or verifier ran, if any).
 > 3. **Lower-severity findings**, grouped: soft bugs (latent or inconsequential under current
 >    usage); dead and vestigial code; doc gaps; weak tests; API gaps and RFC-style items;
 >    **structural and refactor opportunities flagged separately**, because those typically
@@ -420,7 +425,7 @@ the failed lenses, then re-synthesize from the full set.
       03-api-and-practices.md          lens 3
       04-recent-additions.md           lens 4
       05-redundancy-and-structure.md   lens 5
-      scratch/                         one subdirectory per lens agent, named for its report
+      scratch/                         one subdirectory per lens agent (plus `verifier/`)
 
 Step 1 says why a brief must carry these names rather than derive one. That much is not
 specific to this runbook: the per-PR cycle's own names are defined in one place, for the same

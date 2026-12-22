@@ -670,10 +670,12 @@ past line-by-line review. Compare base and head empirically:
 1. **Export the whole base and head trees** with `git archive` into separate directories under
    `<scratch>/` (e.g., `tree-base/` and `tree-head/`). Never copy only `DESCRIPTION`,
    `NAMESPACE`, and `R/` — packages with compiled `src/`, `data/`, `R/sysdata.rda`, or `inst/`
-   will fail to load or silently miss assets.
+   will fail to load or silently miss assets. Delete `tree-base/` and `tree-head/` before
+   finishing.
 2. **Run base and head in two separate R processes**, calling `pkgload::load_all()` on each
-   exported tree, saving every probe result with `saveRDS()`, and comparing in a third process
-   so namespaces cannot bleed across versions.
+   exported tree (or its `<pkg>/` subdirectory in a generated package), saving every probe
+   result with `saveRDS()`, and comparing in a third process so namespaces cannot bleed across
+   versions.
 3. **Compare with `identical()`** on the same machine, R version, and BLAS (not a tolerance,
    unless intentional floating-point reordering such as vectorization is explicitly declared).
 4. **Probe valid inputs, invalid inputs, and bad values passed to arguments documented as
@@ -682,7 +684,9 @@ past line-by-line review. Compare base and head empirically:
 5. **Compare everything a caller can observe:** returned values, names and element order,
    class, attributes, warnings (text and order), errors (text, class, the call shown, and
    which check fires first when several inputs are invalid), and `.Random.seed` left behind.
-   Note any legitimate difference explicitly (for example, `srcref`).
+   Note any legitimate difference explicitly (for example, an environment attached to a
+   formula or `terms` object serialized from separate R processes, or raw `srcref`
+   attributes).
 
 ### Visual plot inspection
 
