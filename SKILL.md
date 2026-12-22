@@ -217,11 +217,12 @@ push until its BLOCKERs are addressed with follow-up commits. Sentinel `NEEDS_CH
 (NOTEs/WARNINGs only) is dispositioned in the response file and PR description and **never
 triggers a `sentinel_post_v2.md` re-run**.
 
-**Cap automated post-execution review at 3 rounds.** Convergence is zero Blocking findings
-(non-blocking streamlining/clarity and pre-existing items are dispositioned in the response
-file without forcing another round). If Blocking findings remain after 3 rounds, stop
-iterating and escalate the remaining open items to the maintainer rather than spawning
-round 4.
+**Cap automated post-execution review at 3 rounds per review phase.** Convergence is zero
+Blocking findings (non-blocking streamlining/clarity and pre-existing items are
+dispositioned in the response file without forcing another round). Stage 7's short draft
+review does **not** count toward the 3-round cap, and the 3-round budget restarts for each
+stage 8 maintainer review round. If Blocking findings remain after 3 rounds, stop iterating
+and escalate the remaining open items to the maintainer rather than spawning round 4.
 
 **When a specific suspicion outlives a round** — a claim corrected before, a header wrong
 twice, an assertion whose reach nobody has measured — spend the next round on that question
@@ -246,13 +247,14 @@ included; a deferral gets criterion 14's (a)/(b)/(c).
 item in the findings file and prints any the response does not name — including numbered
 verifications in § 4, which have been skipped while §§ 1–3 and § 5 were covered.
 
-**When a review flags a comment or `@noRd` roxygen line, fix only the flagged sentence and
-delete before correcting.** An older false claim noticed nearby goes to the repo's tracking
-issue as a note, not into the PR. When a comment's factual claim may be false and adds little,
-**delete it first** rather than correcting it; failing deletion, replace it in place rather
-than expanding it unless the review asked to restore a missing detail. On a plain `.R`-source
-package, when a review-round commit applies only what a review asked for on `#` comments or
-`@noRd` roxygen, check it mechanically instead of spawning a subagent code pass:
+**When a review flags a comment or `@noRd` roxygen line, fix only the flagged claim (and any
+other copies of that same claim in the PR) and delete before correcting.** An unrelated older
+false claim noticed nearby goes to the repo's tracking issue as a note, not into the PR. When
+a comment's factual claim may be false and adds little, **delete it first** rather than
+correcting it; failing deletion, replace it in place rather than expanding it unless the
+review asked to restore a missing detail. On a plain `.R`-source package, when a review-round
+commit applies only what a review asked for on `#` comments or `@noRd` roxygen, check it
+mechanically instead of spawning a subagent code pass:
 `Rscript <skill-root>/scripts/check-comment-commit.R <sha>`. It verifies that every touched
 file is a modified `.R` file whose code parses identically with comments dropped and that no
 documented help text (non-`@noRd` `#'` block) or `NAMESPACE`/Collate roxygen tag changed. A
@@ -347,20 +349,25 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
   Everything in the PR body was measured at a commit that is no longer the tip; re-count the
   body itself (criterion 18) if you edited it, and correct any number that moved.
 - **Apply [stage 6's comment-fix rules](#6-review-the-implementation)** when a review flags a
-  comment or `@noRd` roxygen line: change only the flagged sentence (older nearby claims go to
-  the tracking issue), delete before correcting, and verify review-round comment-only `.R` fix
-  commits mechanically with `check-comment-commit.R`.
+  comment or `@noRd` roxygen line: change only the flagged claim and its other copies
+  (unrelated older nearby claims go to the tracking issue), delete before correcting, and
+  verify review-round comment-only `.R` fix commits mechanically with
+  `check-comment-commit.R`.
 - **Then ask whether a fresh post-execution pass is owed.** The bar is what the new commits
   and PR edits touched:
-  - **Code, tests, or package metadata** (`R/`, `src/`, `tests/`, `NAMESPACE`, `DESCRIPTION`,
-    or the `.Rmd` source of a generated package) — including any `R/` or `tests/` commit that
-    fails `check-comment-commit.R` — earn a fresh delta-only post-execution pass plus the
-    sentinel's post-implementation pass, converging as stage 6 does (capped at 3 rounds).
+  - **Code, tests, or package metadata** (`src/`, `NAMESPACE`, `DESCRIPTION`, the `.Rmd`
+    source of a generated package, or any `R/` or `tests/` commit where
+    `check-comment-commit.R` reports executable code or `NAMESPACE`/Collate/eval tag changes)
+    earn a fresh delta-only post-execution pass plus the sentinel's post-implementation pass,
+    converging as stage 6 does (fresh 3-round cap per maintainer review round).
   - **Comment-only `.R` review-fix commits** applying what the review asked for and passing
     `check-comment-commit.R` earn **no** code or sentinel re-review (if the PR body was not
     edited either, no subagent round is owed at all).
-  - **User-facing prose commits** (`NEWS.md`, `vignettes/`, `man/*.Rd`) **or PR-body edits**
-    do not earn a full pass; they get stage 7's short draft review before the push.
+  - **User-facing prose commits** (`NEWS.md`, `vignettes/`, `man/*.Rd`, or help-text-only
+    roxygen edits in `R/` — with or without regenerated `man/*.Rd` — whose AST and
+    `NAMESPACE`/Collate tags are unchanged, so `check-comment-commit.R` reports only
+    documented roxygen help text and/or `man/*.Rd`) **or PR-body edits** do not earn a full
+    pass; they get stage 7's short draft review before the push.
   When the new commits answer a claim that has now been corrected more than once, the round to
   ask for is [the narrow one stage 6 describes](#6-review-the-implementation), not another
   full pass.

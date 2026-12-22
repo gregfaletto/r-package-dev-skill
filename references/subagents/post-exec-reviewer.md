@@ -667,8 +667,9 @@ Use these levels honestly.
   added. Apply if cheap while fixing a Blocking item; otherwise disposition via (a)/(b)/(c)
   in the response file. **Non-blocking items never block convergence or trigger another
   review round.**
-- **Pre-existing.** A defect observed on unmodified code. Never blocks; routes directly to
-  criterion 14(a) without blaming the PR.
+- **Pre-existing.** A defect that reproduces identically on `main` (not caused or exposed as
+  a new failure by this PR). Never blocks; routes directly to criterion 14(a) without blaming
+  the PR. A regression this PR causes in unmodified code is **Blocking**.
 
 **Cosmetic items are not reported.** A formatting nit, a wording choice, or a matter of taste
 in an internal name is no finding at any level. The gate runs the formatter and
@@ -681,15 +682,24 @@ finds, such as a typo or a dead URL, or a version that disagrees across files: t
 their own rules.
 
 - **The PR description, commit messages, issues and replies on GitHub:** a private person
-  named or private correspondence quoted, as `git-and-pr.md` § "Public text" defines them.
+  named or private correspondence quoted, as `git-and-pr.md` § "Public text" defines them;
+  and in the PR description draft, a claim that contradicts the branch diff or a cited issue
+  whose status or content does not match what the draft says.
 - **A comment or roxygen line:** the same, and a line that says something the code doesn't
   do, points at a line, step or issue that isn't there, or calls a branch unreachable with no
-  test pinning it. Flag only the specific sentence that is false; **prefer deletion over
-  correction** when a factual comment claim adds little.
+  test pinning it. Flag only the specific claim that is false (and any other copies of it in
+  the diff); **prefer deletion over correction** when a factual comment claim adds little.
 - **`NEWS.md`:** the same, and a bullet missing for a user-visible change, or one that says
   something the change doesn't do.
 - **Any other prose,** such as a vignette or `cran-comments.md`: the same, and anything false,
   unsupported, or against a rule these files state.
+
+**Fix prose findings in user-facing text (`man/*.Rd`, `NEWS.md`, vignettes,
+`cran-comments.md`, or the PR description draft) before pushing** — do not defer them via
+criterion 14 — **without triggering another review round** (fixing text alone does not earn
+another pass). Comment and `@noRd` roxygen findings are likewise fixed on the flagged claim
+(and its other copies) without triggering another pass when the code and documented help text
+stay unchanged.
 
 **Try to settle any doubt by running code, tests, or a probe first.** If a doubt remains about
 **results, the public API, or the CRAN gate**, classify it **Blocking** and state what would
@@ -768,12 +778,15 @@ The maintainer (or the orchestrator) needs to decide whether to abort the PR.
 **Convergence:** a round with **zero Blocking findings** (any Non-blocking or Pre-existing
 items are dispositioned in the response file without triggering another review round).
 **Two rounds is typical** — round 1 surfaces issues, round 2 catches what fixing them broke.
-**Hard cap at 3 rounds:** if Blocking findings remain after round 3, stop iterating and
-escalate the remaining open items to the maintainer rather than running round 4.
+**Hard cap at 3 rounds per review phase:** if Blocking findings remain after round 3, stop
+iterating and escalate the remaining open items to the maintainer rather than running round 4.
+Stage 7's short draft review does not count toward the cap, and the count restarts for each
+stage 8 maintainer review round.
 
 **Round 2 and later are strictly delta-only.** Read `git diff <prior-sha>..HEAD` and verify
 that the previous round's Blocking fixes were applied (not merely accepted), without
-re-scanning unchanged round-1 hunks or reopening closed non-blocking items. **Round 2 is still
+re-scanning unchanged round-1 hunks or reopening closed non-blocking items — though if you
+spot a Blocking defect outside the new commits anyway, still report it. **Round 2 is still
 not a rubber stamp, because applied fixes are themselves a defect source:** expect round 2's
 findings to come from what round 1's fixes changed (colliding edits, a table row describing a
 changed assertion, a false claim added by a fix commit). Review each new hunk as new work.
