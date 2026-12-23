@@ -374,6 +374,19 @@ For every new test:
   set, factor covariates, the extremes of each tuning parameter? The test for the actual
   bug is mandatory; related edge cases are non-blocking.
 
+For refactors and plotting changes (even when no new tests were added):
+
+- **Differential probe on any "zero behavior change" refactor.** Static reading is not enough:
+  run the base-vs-head probe in `references/cran-gate.md` (search it for
+  `Differential verification for behavior-preserving refactors`). Any unapproved divergence is
+  **Blocking**, except a change only in the call an error or warning shows, as when code moves
+  into a helper: that is non-blocking.
+- **Visual plot check when plotting code changes.** Whenever the diff adds or modifies a
+  `plot()` method or vignette figure, inspect the rendered PNG per `references/cran-gate.md`
+  (search it for `Visual plot inspection`) rather than relying on `expect_no_error()`. Broken
+  or misleading rendering (inverted CI bands, broken axes, clipped data or labels) is
+  **Blocking**.
+
 When you find an inconsistency, **write the trace out** — the executor needs your reasoning
 to fix it.
 
