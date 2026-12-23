@@ -319,8 +319,8 @@ git diff --quiet -- R/ || { echo "R/ is dirty — commit before running this"; e
 
 Detecting the damage by noticing an odd result is luck, not process.
 
-**Prefer sequential single-PR-to-`main`.** Fully merge issue N's PR before starting N+1, so
-there's never an unmerged predecessor to stack on.
+**Prefer sequential single-PR-to-`main`.** Fully merge issue N's PR before starting work that
+depends on it, so there's never an unmerged predecessor to stack on.
 
 **If you must stack PRs:** branch each phase off the previous phase's branch and target it
 as the PR base, so each diff is scoped to exactly one phase. Then:
