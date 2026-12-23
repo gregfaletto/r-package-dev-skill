@@ -54,7 +54,8 @@ for every other file in the skill that has to name one.
   it. Start from the skeleton and flesh it out as you research; be thorough in reading
   and re-reading source material.
 - **Implementing:** do not prompt for "next steps" — proceed to the next milestone.
-  Keep all sections up to date. Resolve ambiguities autonomously and commit frequently.
+  Keep all sections up to date. Resolve tactical ambiguities autonomously and commit
+  frequently.
 - **Discussing:** record decisions in the `Decision Log`. It should be unambiguously
   clear why any change to the specification was made.
 - **Researching something hard:** use milestones to build proofs of concept and toy
@@ -101,7 +102,7 @@ best case. Correcting one costs a review round spent on documentation about docu
 This is about counting occurrences, not about numbers. Measured results of a run — `FAIL 25`,
 `PASS 4104`, a gate status line — are governed by criterion 17. A figure something *checks*
 also stays: a recorded baseline, a pinned version, a hash. Those cannot rot unnoticed, because
-the check failing is how you find out. A budget is not a tally either: `≥ 50 lines`,
+the check failing is how you find out. A budget is not a tally either: `~250 lines`,
 `~400 words` bound a size rather than count a set, and it moves only when someone moves it.
 
 **Name the predicate, not the cardinality.** "The call sites that still read `$`" stays true

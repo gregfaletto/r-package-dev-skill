@@ -73,20 +73,20 @@ something to remember. Delete the check and you lose the reason it exists.
 - **20.** "Accept both changes" is not always safe → [git-and-pr.md § Gotchas](git-and-pr.md#gotchas-learned-the-hard-way)
 - **21.** Commit messages with Unicode — avoid heredocs → [git-and-pr.md § Gotchas](git-and-pr.md#gotchas-learned-the-hard-way)
 - **23.** Landing a batch of parallel PRs — rebuild, never hand-merge → [git-and-pr.md § Gotchas](git-and-pr.md#gotchas-learned-the-hard-way)
-- **25.** Delegate implementation to a subagent for non-trivial PRs → the implementer subagent
 - **26.** A generated-artifact build's misleading failure symptom → the profile's §§ 2, 3, and 12
 
 (Numbers are stable and never reused; every gap in the sequence above is an entry listed in
-one of the tiers above, or retired. 5 was retired: it claimed a check that no file
-implements.)
+one of the tiers above, or retired. 5 was retired: it claimed a check that no file implements.
+25 was retired when stage 4 defaulted to inline implementation with the implementer subagent
+opt-in.)
 
 ---
 
 <a id="1"></a>
 ## 1. The workflow is mandatory — never self-authorize a skip
 
-Every issue runs the full cycle: ExecPlan → plan-review subagent → (delegated)
-implementation → post-execution review subagent → PR. **The only thing that authorizes
+Every issue runs the full cycle: ExecPlan → plan-review subagent → implementation →
+post-execution review subagent → PR. **The only thing that authorizes
 dropping a step is the maintainer's explicit permission for that specific issue**; trimming
 one's depth needs it stated in chat where it can be vetoed. A prior documented skip is not a
 precedent you may invoke unilaterally later; "this is obviously a one-liner" and "it's only

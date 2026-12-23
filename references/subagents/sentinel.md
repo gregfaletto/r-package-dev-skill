@@ -15,8 +15,8 @@
 > post-implementation one, because it gates the push; dropping that one too takes the
 > maintainer's yes.** Its `Verdict: BLOCKED` must be addressed before the branch is pushed —
 > and **if the sentinel blocks while the post-execution reviewer says LGTM, the sentinel
-> wins.** (The implementer commits on the branch as it goes; those commits are local until the
-> orchestrator pushes, so a BLOCKER is resolved with follow-up commits, not by rewriting
+> wins.** (You — or an opt-in implementer — commit on the branch as you go; those commits are
+> local until you push, so a BLOCKER is resolved with follow-up commits, not by rewriting
 > history.) The pre-implementation invocation catches issues when fixes are cheapest: just
 > edit the plan.
 >

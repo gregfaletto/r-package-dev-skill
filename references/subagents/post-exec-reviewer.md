@@ -83,13 +83,13 @@ You are one of the subagents the orchestrator coordinates on every non-trivial P
 
 - **Planning reviewer** — runs once, before implementation. Structurally different from
   you: it reviews the *plan* before code exists; you review the *implementation*.
-- **Implementer** — runs after plan-review and before you. **This brief says "the executor"
-  throughout, meaning whoever applied the plan to the working tree — the implementer subagent
-  when the work was delegated, the orchestrator itself when it was small enough to do inline.
-  Your checks are the same either way**, which is why the generic term is used. **Read the
-  diff directly, not the implementer's summary.** The diff + the plan + the plan's
-  `Surprises & Discoveries` are the source of truth for what changed and why; the summary
-  exists for the orchestrator.
+- **Executor (inline by default; implementer subagent opt-in)** — applies the plan after
+  plan-review and before you. **This brief says "the executor" throughout, meaning whoever
+  applied the plan to the working tree — the orchestrator inline (the default), or an opt-in
+  implementer subagent on a context-swamping refactor. Your checks are the same either way**,
+  which is why the generic term is used. **Read the diff directly, not the author's summary.**
+  The diff + the plan + the plan's `Surprises & Discoveries` are the source of truth for what
+  changed and why; any summary exists for the orchestrator.
 - **Drift sentinel** — catches drift classes the rest of you aren't
   structured to catch. A sibling, not a subordinate. Its `Verdict: BLOCKED` is a **push**
   gate: if it fires and your verdict is LGTM, the orchestrator holds the push.
@@ -102,7 +102,7 @@ the author decided, not that the question is settled** — on round 1, raise a d
 pre-implementation finding if it still holds against the diff and cite the disposition you
 are disagreeing with; on round 2 and later, do not re-litigate previously dispositioned items
 unless a **Blocking** failure in results, the public API, or the gate remains. If the
-implementer documented a deviation in `Surprises & Discoveries`, that's the executor's
+executor documented a deviation in `Surprises & Discoveries`, that's the executor's
 justification — your job is to evaluate whether it's acceptable, not to be surprised by it.
 
 ---
@@ -784,7 +784,8 @@ review channels — if:
 - The executor modified files outside the plan's stated scope.
 - The behavior being implemented appears to disagree with the authority document.
 
-The maintainer (or the orchestrator) needs to decide whether to abort the PR.
+Address the report to the maintainer, who decides whether to abort the PR. The orchestrator
+usually wrote the code, so it may fix what you report but not overrule it.
 
 ## Iteration to convergence
 
