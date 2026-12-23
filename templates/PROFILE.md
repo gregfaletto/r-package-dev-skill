@@ -87,8 +87,8 @@ Pick one. This determines what the agent is allowed to do at the end of a cycle.
   fork**, push there, and open a cross-repo PR. Follow `CONTRIBUTING.md` if present; it
   outranks the skill.
 
-*(The skill is currently best-tested on `solo-maintainer-reviews`. See its Scope and
-limitations section.)*
+*(The skill is currently best-tested on `solo-maintainer-reviews`. See the skill's `README.md`
+§ "Scope".)*
 
 ### CI **[switch]**
 
@@ -206,7 +206,7 @@ to `check`, because a plain check can rewrite every man-page header and corrupt 
   and release prep is a *state* (see the skill's lesson 24).
 - **If Bioconductor:** note the `devel` / `RELEASE_x_y` branch model, `BiocCheck::BiocCheck()`
   as an additional gate, and the 6-month release cycle. *(The skill's gate and release
-  guidance are written for CRAN — see its Scope and limitations.)*
+  guidance are written for CRAN — see the skill's `README.md` § "Scope".)*
 - **If GitHub-only or internal:** say which of the CRAN-flavored acceptance criteria do not
   apply, so they aren't enforced pointlessly.
 

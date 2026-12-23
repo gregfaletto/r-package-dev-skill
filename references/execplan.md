@@ -808,8 +808,9 @@ Ask: would the reviewer want these as separate PRs?
 **Ask it once every pre-implementation pass this cycle is running has landed and its findings
 are applied** — before implementation begins. A pass this cycle is not running is not a pass
 to wait for, and the skill's downshift table says which of them run at a given depth: where it
-leaves the sentinel post-only, the moment is when plan review converges; where it drops the
-plan review as well, nothing is left to land and the drafted plan is the moment.
+leaves the sentinel post-only, the moment is when plan review converges; where the `Decision
+Log` records dropping pre-implementation review altogether (a trivial one-liner), no separate
+PR-count entry is owed.
 
 At full depth it is not the first draft. The review rounds routinely *expand* a plan, so an
 answer written then is an answer about a document that is about to grow, and the drift

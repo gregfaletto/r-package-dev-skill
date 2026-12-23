@@ -34,13 +34,7 @@ corpus and an ordered list would renumber itself from whatever its first item is
 **Claims, evidence, and instruments**
 
 - **10.** [Enumerate the real on-disk set before asserting a diff inventory](#10)
-- **30.** [A claim about reachability is a testable claim](#30)
 - **32.** [Your measuring instrument can be blind, and blindness looks like success](#32)
-
-**Guardrails that stop guarding**
-
-- **29.** [Consolidation kills the parity test that licensed it](#29)
-- **31.** [Making a dead guard live promotes its error message to UI](#31)
 
 **Environment and landing**
 
@@ -63,6 +57,9 @@ something to remember. Delete the check and you lose the reason it exists.
 - **18.** A behavior-preserving rename must rename the tests too → the implementer's things-that-will-bite list
 - **19.** Changing a user-visible condition invalidates existing assertions → the implementer's things-that-will-bite list
 - **27.** Drift patterns: the classes worth a dedicated defense → the drift sentinel — that pass *is* this lesson
+- <a id="29"></a>**29.** Consolidation kills the parity test that licensed it → [subagents/post-exec-reviewer.md](subagents/post-exec-reviewer.md), search it for "A consolidation that silently disarms the parity test"
+- <a id="30"></a>**30.** A claim about reachability is a testable claim → [subagents/post-exec-reviewer.md](subagents/post-exec-reviewer.md), search it for "An untested reachability claim"
+- <a id="31"></a>**31.** Making a dead guard live promotes its error message to UI → [subagents/post-exec-reviewer.md](subagents/post-exec-reviewer.md), search it for "A guard made live inherits an unreviewed error message"
 - <a id="33"></a>**33.** Repository facts verify; predictions about behavior do not → [execplan.md](execplan.md) + [subagents/plan-reviewer.md](subagents/plan-reviewer.md)
 
 **Rules whose home is elsewhere** — no story to tell; the operational detail is the point.
@@ -240,128 +237,6 @@ for that change asserted the identity was "verified bit-identical (16-digit pari
 
 **No local check could ever have falsified that claim.** It cost twenty minutes to demonstrate
 once the matrix existed.
-
-<a id="29"></a>
-## 29. Consolidation kills the parity test that licensed it
-
-**Now checked.** The post-execution reviewer carries the consolidation-disarms-parity check
-and the re-run-the-mutation-after requirement — search it for "A consolidation that silently
-disarms the parity test". This entry is its rationale.
-
-**A cross-implementation parity test loses all of its power the moment the two
-implementations it compares are consolidated.** It keeps passing. Nothing announces the
-loss. And the PR that causes it is, by construction, the very PR the test was written to
-police.
-
-The case. A ten-PR single-sourcing campaign opened with a dedicated guardrail file, written
-as "the blocking prerequisite for the refactor" — three anchors, each asserting that two
-independently-implemented code paths agree on the same fitted object. It worked: at the
-commit it merged into, perturbing one of the three then-duplicated copies fired **all three
-anchors on all three fixtures, nine failures**.
-
-Eight consolidation PRs later, the same conceptual perturbation — now applied to the single
-surviving copy — fired **three failures**. Two anchors had gone silent, because both sides
-of each now called the same extracted helper. A ninth PR then folded the last independent
-path, and with it the third anchor: the perturbation passed the **entire** guardrail file.
-Nobody noticed for three weeks. The file header still read *"if any copy drifts, the
-accessors silently report INCONSISTENT SEs for the same fit."*
-
-**The rules.**
-
-- **When a PR folds N call sites onto one helper, ask which existing assertions compared
-  those N sites to each other.** Every one of them just became a tautology. Enumerate them
-  in the PR, and say what replaces them.
-- **Absolute pins are the consolidation-proof half of a guardrail.** A parity assertion
-  depends on two implementations existing; a hand-computed expected value does not. If a
-  guardrail file has a "compare A to B" half and a "pin literal values" half, the second half
-  is the one that survives — so pin *every* fixture, not one of six.
-- **A guardrail-then-refactor pair needs a review pass AFTER the refactor, not only before
-  it.** This is the load-bearing rule. The guardrail is normally reviewed when written —
-  when it demonstrably has power — and the refactor is then waved through *because* the
-  guardrail is green. The one moment nobody looks is the moment the power is lost.
-- **Verify by mutation at the end, not the beginning.** "Mutation-checked to bite" in a PR
-  body is a claim about the code *at the time the guardrail was written*. Re-run the mutation
-  against the post-refactor tree.
-
-**Two subtler variants from the same audit.** A "pre-refactor reference implementation" test
-that calls the live helper it is supposed to be a reference *for* is not an independent
-reference. And a test asserting two S3 aliases are one implementation via
-`expect_identical()` on the closures cannot detect a **byte-exact** re-expansion — closure
-comparison ignores `srcref` — which is precisely the duplication state it exists to prevent.
-
-<a id="30"></a>
-## 30. A claim about reachability is a testable claim
-
-**Now checked.** The post-execution reviewer treats an untested reachability claim as a
-finding — search it for "An untested reachability claim". This entry is its rationale.
-
-"This branch is unreachable through any public entry point" is not a remark. It is an
-assertion about the code, it is usually cheap to test, and in this codebase it has been
-**wrong more often than right**.
-
-The case. A defensive branch carried the comment "unreachable through any public fit." Two
-successive reviewers tried to reach it, were intercepted by an upstream guard, and each
-concluded the comment was correct — one of them hedging it to "not proven, but consistent
-with unreachable." A third reviewer reached it in fifteen lines: the upstream guard tested
-`anyNA(coef(lm(...)))` on the *uncentered* design at `lm.fit`'s `1e-7` QR tolerance, while
-the branch's own guard tested the *centered* Gram at `max(dim) * .Machine$double.eps` — on
-that design, ≈ `9e-15`; the value scales with the dimension, so it is not a constant. Two
-covariates collinear at `1e-6` land between them: the fit returns `att_se = NA` with a
-warning, from a plain public call. Worse, another comment elsewhere in the package had said so
-all along — "a genuinely singular design is caught downstream" — so the codebase carried two
-comments asserting opposite things.
-
-**The rules.**
-
-- **Hedging is not a substitute for testing.** "Not proven, but consistent with unreachable"
-  reads as caution and functions as an assertion — the next reader takes it as settled. If
-  it's cheap to test, test it; if you genuinely can't, say what you tried and what would
-  falsify it.
-- **Two failed attempts are not a proof.** They are two data points about the parameter
-  values you happened to pick. Where two guards use *different tolerances on different
-  matrices*, there is almost always a window between them.
-- **Grep for the counter-claim before writing yours.** Contradictory comments in one package
-  are worse than no comment, and the older one is often the correct one.
-- **Pin the claim with a test.** An untested reachability claim rots silently. A test with
-  fixtures on both sides of the boundary also pins the *ordering* of the two tolerances, so a
-  future change to either cannot move it unnoticed.
-
-**The twin corollary.** When two near-duplicate paths are merged, each one's documentation
-was scoped to *that* path. Promoting one twin's comment onto the shared helper silently
-falsifies it for the other. One fold in the same audit did exactly that — kept the claim that
-was true for the cohort twin, generalized it onto the helper where it is false for the
-event-study twin, and **deleted the comment that was accurate**. When merging twins, diff
-their comments as carefully as their code.
-
-<a id="31"></a>
-## 31. Making a dead guard live promotes its error message to UI
-
-**Now checked.** The post-execution reviewer covers newly-live guards and both-ends tolerance
-interrogation — search it for "A guard made live inherits an unreviewed error message". This
-entry is its rationale.
-
-A guard whose condition was never true has an error message that has never been read. The
-moment you fix the condition, that message becomes user-facing text — and it has had none of
-the scrutiny user-facing text normally gets.
-
-The case. A hardening batch replaced a tautological condition (`sum(n_g) + n_never != N`,
-where `n_never` was defined as `N - sum(n_g)`) with one that actually fires. The `stop()`
-underneath was untouched — and it hardcoded one caller's name and one analysis family, while
-the helper is shared by two public entry points. After the fix, the second entry point's
-users were told to look at a function they hadn't called, about a family they weren't using.
-
-**The rules.**
-
-- **When you make a dead branch live, review its message as if newly written.** Check the
-  function name, the argument names, and any claim about *which* caller or *which* code path
-  is involved.
-- **A shared helper must not hardcode one caller's name.** Pass it in.
-- **Watch the tolerance you widen.** The same batch fixed a false positive by scaling an
-  absolute tolerance by `N` — and reintroduced the original defect at the other end, because
-  `round()` bounds the deviation at `0.5` and the scaled tolerance crosses `0.5` at
-  `N = 2^25`. A threshold needs interrogating at **both** ends of the input range: does it
-  reject what it should accept, *and* does it still accept-nothing-it-should-reject at the
-  far end? A tolerance widened past the signal it exists to detect is a tautology again.
 
 <a id="32"></a>
 ## 32. Your measuring instrument can be blind, and blindness looks like success

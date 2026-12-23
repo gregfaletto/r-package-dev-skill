@@ -81,8 +81,9 @@ Your output is a single markdown review file.
 
 You are one of the subagents the orchestrator coordinates on every non-trivial PR:
 
-- **Planning reviewer** — runs once, before implementation. Structurally different from
-  you: it reviews the *plan* before code exists; you review the *implementation*.
+- **Planning reviewer** — runs before implementation (iterating to convergence, capped at 3
+  rounds). Structurally different from you: it reviews the *plan* before code exists; you
+  review the *implementation*.
 - **Executor (inline by default; implementer subagent opt-in)** — applies the plan after
   plan-review and before you. **This brief says "the executor" throughout, meaning whoever
   applied the plan to the working tree — the orchestrator inline (the default), or an opt-in
@@ -761,12 +762,12 @@ can be elegant — and the underlying issue may still be unresolved.
   you flag for splitting. Apply the test the entry was written against, in `execplan.md`
   § "PR scope guidance", rather than a size rule — a plan that grew because the defect was
   bigger than the issue knew is one change, and flagging that is the noise that stops this
-  check being read. **No entry is owed where the `Decision Log` records a downshift of the
-  pre-implementation passes**, and its absence is then not a finding at all. Otherwise **a
-  missing entry is a non-blocking finding rather than a blocker, and answering it is not
-  yours.** Say it is absent, and that the fix is the entry written now against what actually
-  landed, so the maintainer can overrule it at PR time; do not read the absence as evidence
-  the PR should be split.
+  check being read. **No entry is owed where the `Decision Log` records dropping
+  pre-implementation review altogether** (see `execplan.md` § "PR scope guidance"), and its
+  absence is then not a finding at all. Otherwise **a missing entry is a non-blocking finding
+  rather than a blocker, and answering it is not yours.** Say it is absent, and that the fix
+  is the entry written now against what actually landed, so the maintainer can overrule it at
+  PR time; do not read the absence as evidence the PR should be split.
 
 **A real gap in any alignment above is a blocker** — the PR's claim doesn't match its content.
 An intentional, documented gap ("partially fixes; follow-up handles the rest") is not one, and
