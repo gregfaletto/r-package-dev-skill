@@ -81,8 +81,9 @@ Your output is a single markdown review file.
 
 You are one of the subagents the orchestrator coordinates on every non-trivial PR:
 
-- **Planning reviewer** — runs once, before implementation. Structurally different from
-  you: it reviews the *plan* before code exists; you review the *implementation*.
+- **Planning reviewer** — runs before implementation (iterating to convergence, capped at 3
+  rounds). Structurally different from you: it reviews the *plan* before code exists; you
+  review the *implementation*.
 - **Executor (inline by default; implementer subagent opt-in)** — applies the plan after
   plan-review and before you. **This brief says "the executor" throughout, meaning whoever
   applied the plan to the working tree — the orchestrator inline (the default), or an opt-in
@@ -568,7 +569,9 @@ package or file, and show the rewrite.
   **Require the mutation be re-run against the post-refactor tree** — a "mutation-checked"
   claim in a PR body is a statement about the code when the guard was written. Absolute pins
   and a behavioral check, such as a mock that offsets the helper, survive consolidation; parity
-  assertions do not.
+  assertions do not. Watch two subtler variants too: a "pre-refactor reference" test that calls
+  the live helper it guards is not independent, and `expect_identical()` on closures ignores
+  `srcref` so it cannot detect a byte-exact re-expansion.
 - **An untested reachability claim.** "Unreachable through any public entry point" is an
   assertion about the code, usually cheap to test, and in practice wrong more often than
   right. Treat a new or newly-relied-on reachability comment as a finding unless a test pins
@@ -576,7 +579,9 @@ package or file, and show the rewrite.
   not a proof — where two guards use **different tolerances on different matrices** there is
   almost always a window between them (one pair differed by seven orders of magnitude, and a
   plain public call landed in the gap). Also grep for the counter-claim: contradictory
-  comments in one package are worse than none.
+  comments in one package are worse than none, and when merging two near-duplicate paths into a
+  shared helper, diff their comments as carefully as their code so one path's claim is not
+  promoted onto the other where it is false.
 - **A guard made live inherits an unreviewed error message.** When the diff changes a
   condition that was previously never true, its `stop()` text has never been read by a user.
   Review it as newly written: check the function name, the argument names, and any claim about
@@ -761,12 +766,12 @@ can be elegant — and the underlying issue may still be unresolved.
   you flag for splitting. Apply the test the entry was written against, in `execplan.md`
   § "PR scope guidance", rather than a size rule — a plan that grew because the defect was
   bigger than the issue knew is one change, and flagging that is the noise that stops this
-  check being read. **No entry is owed where the `Decision Log` records a downshift of the
-  pre-implementation passes**, and its absence is then not a finding at all. Otherwise **a
-  missing entry is a non-blocking finding rather than a blocker, and answering it is not
-  yours.** Say it is absent, and that the fix is the entry written now against what actually
-  landed, so the maintainer can overrule it at PR time; do not read the absence as evidence
-  the PR should be split.
+  check being read. **No entry is owed where the `Decision Log` records dropping
+  pre-implementation review altogether** (see `execplan.md` § "PR scope guidance"), and its
+  absence is then not a finding at all. Otherwise **a missing entry is a non-blocking finding
+  rather than a blocker, and answering it is not yours.** Say it is absent, and that the fix
+  is the entry written now against what actually landed, so the maintainer can overrule it at
+  PR time; do not read the absence as evidence the PR should be split.
 
 **A real gap in any alignment above is a blocker** — the PR's claim doesn't match its content.
 An intentional, documented gap ("partially fixes; follow-up handles the rest") is not one, and

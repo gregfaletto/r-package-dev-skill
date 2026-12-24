@@ -161,8 +161,8 @@ rounds, stop iterating and escalate the remaining open items to the maintainer r
 spawning round 4.
 
 **Settle the plan's PR count before implementing — one PR or more than one — and write the
-answer into the `Decision Log`.** Which passes the moment waits on is set by the depth this
-cycle is running at; that, the test to apply, and the shape of the entry are in
+answer into the `Decision Log`.** The depth this cycle is running at sets whether an entry is
+owed and which passes it waits on; that, the test to apply, and the shape of the entry are in
 [references/execplan.md](references/execplan.md#pr-scope-guidance).
 
 ### 4. Implement

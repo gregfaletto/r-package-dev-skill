@@ -498,7 +498,9 @@ nothing — one pass emitted `CLEAR`, which is not a verdict. Use exactly one of
    address, or document the decision to defer in the response file and PR description (with
    an (a)/(b)/(c) disposition); **`NEEDS_CHANGES` never triggers a `sentinel_post_v2.md`
    re-run**.
-3. **The post-execution review file should reference your findings.**
+3. **Concurrent with the post-execution review:** at stage 6 you and the post-execution
+   reviewer run in parallel, so your findings may not exist yet when it runs. The orchestrator
+   reconciles both reports, and your `BLOCKED` verdict still holds the push.
 
 ## Why these checks and not others
 
