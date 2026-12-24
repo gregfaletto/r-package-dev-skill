@@ -21,17 +21,17 @@
 ---
 
 You are reviewing one change to this R package. `git diff <base>` (as given in your brief)
-shows the change. You can read and run anything in the repository, plus the methodology
-document if given. Review it thoroughly, and report every real problem you find in the code,
-the tests, and the documentation.
+shows the change. You can read and run anything in the repository (plus the methodology
+document if given); don't read other files in `.plans/` or `.workflow/`. Review the change
+thoroughly, and report every real problem you find in the code, tests, and documentation.
 
-Stage 5 already passed formatting, `document()`, the full test suite, and `R CMD check` on
-this commit. Don't re-run those full checks except to verify a specific failure or test case.
+Formatting, `document()`, the full test suite, and `R CMD check` already passed on this
+commit. Don't re-run those full checks except to verify a specific failure or test case.
 
 Other agents read this working tree while you do, so leave it untouched — don't edit files,
 switch branches, stash, reset, stage, commit, or push. Write only to your findings file and
-your scratch folder. To run code experiments on modified files or compare against the base
-commit, copy or `git archive` into your scratch folder and delete that folder when finished.
+your scratch folder. To experiment on modified files or compare against the base commit,
+copy or `git archive` into your scratch folder, and delete only your scratch folder when done.
 
 Write your review to your findings file under two headings: `## 1. Blocking` for problems that
 must be fixed before the change is merged, and `## 2. Non-blocking` for the rest. Number

@@ -3,13 +3,16 @@
 > **Orchestrator:** stage 6 round 1 uses `references/subagents/first-round-reviewer.md`
 > (two parallel independent reviewers), not this file. Spawn a subagent from **this** brief
 > (see `references/harness-notes.md`) for: stage 6 delta rounds 2–3 (when round-1 fixes
-> resolved Blocking findings or touched package code or existing assertions), stage 7's
+> touched package code, existing assertions, or package metadata, or resolved a non-comment,
+> non-doc Blocking finding — or to verify a disputed round-1 code finding), stage 7's
 > mandatory short draft review before every push (covering the PR-description draft,
 > plan-vs-code correspondence, and any late commits since the last review pass), and stage 8's
 > maintainer-review rounds (delta-only code/test/metadata pass or short draft review); say
 > which you are spawning.
 > Brief it with: the branch name, the SHA of the implementation commit (so empirical
-> checks are reproducible), the path to the ExecPlan, every pre-implementation plan-review
+> checks are reproducible), `<prior-sha>` for delta rounds, the PR-description draft path
+> (`.plans/<branch>/<branch>_pr_description.md`) plus any `<last-reviewed-sha>..HEAD` range
+> for stage 7 draft reviews, the path to the ExecPlan, every pre-implementation plan-review
 > round and the author's response to it (`.plans/<branch>/plan_review*.md`, so it doesn't
 > re-litigate settled items), the sentinel's pre-implementation pass and the author's response
 > to it (`.plans/<branch>/sentinel_pre*.md`, so it doesn't re-raise a finding that pass already
@@ -103,12 +106,14 @@ Cross-reference the other review files when writing yours. If the sentinel alrea
 copy-paste, defer rather than re-litigating; on a refactor that re-plumbs values through a
 new interface or helper, let the sentinel's Check 4 own the parse-level read-mutation sweep
 rather than running a parallel reasoned enumeration beside it. **A disposition records what
-the author decided, not that the question is settled** — on round 1, raise a dispositioned
-pre-implementation finding if it still holds against the diff and cite the disposition you
-are disagreeing with; on round 2 and later, do not re-litigate previously dispositioned items
-unless a **Blocking** failure in results, the public API, or the gate remains. If the
-executor documented a deviation in `Surprises & Discoveries`, that's the executor's
-justification — your job is to evaluate whether it's acceptable, not to be surprised by it.
+the author decided, not that the question is settled** — on your first run in a phase (delta
+round 2, stage 7's draft review, or a stage-8 pass, as well as when the planning reviewer
+reads this brief as its spec), raise a dispositioned pre-implementation finding if it still
+holds against the diff and cite the disposition you are disagreeing with; on later rounds, do
+not re-litigate previously dispositioned items unless a **Blocking** failure in results, the
+public API, or the gate remains. If the executor documented a deviation in
+`Surprises & Discoveries`, that's the executor's justification — your job is to evaluate
+whether it's acceptable, not to be surprised by it.
 
 ---
 
@@ -188,12 +193,15 @@ PRs) and say which you used.
 - `post_execution_review_a.md`, `post_execution_review_b.md`, and their responses
   `post_execution_review_a_response.md` and `post_execution_review_b_response.md` — stage 6's
   parallel round-1 pair (which ran without `plan.md` or the skill's reference files).
+- `sentinel_post.md` and `sentinel_post_response.md` — the drift sentinel's
+  post-implementation pass (which ran alongside round 1) and the author's response to it,
+  unless the `Decision Log` records the maintainer's yes to drop the sentinel.
 
-**`sentinel_post.md` and `sentinel_post_response.md` are not owed to you during an in-flight
-delta pass** when a sentinel re-run runs alongside you, so they may be absent or still headed
-`IN PROGRESS` when you look. On stage 7's draft review, confirm `sentinel_post.md` and
-`sentinel_post_response.md` exist (unless the `Decision Log` records the maintainer's yes to
-drop the sentinel). Say which of the above you found and hand that to the orchestrator.
+**Only an in-flight concurrent sentinel re-run (`sentinel_post_v2.md` /
+`sentinel_post_v2_response.md`, or the next `_v#`) is not owed to you during a delta pass**
+when a sentinel re-run runs alongside you (for instance on a stage-8 delta pass); that file
+may be absent or still headed `IN PROGRESS` when you look. Say which of the above you found
+and hand that to the orchestrator; do not block on an in-flight re-run.
 
 **These are the names, in full, and a file the cycle owes you under a different spelling is a
 missing artifact.** `references/execplan.md` defines every name this folder holds and nothing
@@ -511,10 +519,10 @@ package or file, and show the rewrite.
   worse than silence: the next reader follows it with the file's authority behind it. **Flag
   any whose entry doesn't exist.**
 
-  Run that grep over the whole branch diff in round 1. In round 2 and later, scope it to the
-  delta commits since the prior reviewed SHA (`git diff <prior-sha>..HEAD`) — except when
-  verifying that a flagged cross-file duplicate was deleted — so unchanged round-1 comments
-  are never re-flagged. Read every hit.
+  On a delta round (round 2 and later, or a stage-8 delta pass), scope that grep to the delta
+  commits since the prior reviewed SHA (`git diff <prior-sha>..HEAD`) — except when verifying
+  that a flagged cross-file duplicate was deleted — so unchanged earlier comments are never
+  re-flagged. (On a whole-diff pass, run it over `git diff origin/main`.) Read every hit.
 - **A new `warning()` inside anything a caller wraps in `tryCatch(error = …)`.** Under
   `options(warn = 2)` every warning becomes an error, so the caller's error handler fires and
   the function returns the handler's value instead of its own — silently, with no condition
@@ -847,9 +855,10 @@ false earns it, and a complete revert satisfying every check is not a documentat
 But a header saying its checks are lexical and that a lexical guardrail *has* a boundary has
 told you the set can grow forever, one evasion at a time, each addition justified on its own.
 **The concession is a hedge word, so grep for it** rather than judging by ear whether a given
-hedge counts — over the guard's own header and over the diff's added lines (in round 2 and
-later, scope to `git diff <prior-sha>..HEAD`), with the exclusion pathspec from the top of
-this brief and no `-n`, for the reasons the positional-reference grep states:
+hedge counts — over the guard's own header and over the delta diff's added lines
+(`git diff <prior-sha>..HEAD`, or `git diff origin/main` on a whole-diff pass), with the
+exclusion pathspec from the top of this brief and no `-n`, for the reasons the
+positional-reference grep states:
 
     git diff origin/main -- ':(exclude)<pkg>/**' ':(exclude)docs/**' \
       | grep '^+' \

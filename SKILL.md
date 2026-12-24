@@ -231,10 +231,18 @@ omits a severity rubric, review and answer **every** finding from both round-1 f
 (`post_execution_review_a.md` and `post_execution_review_b.md`), regardless of whether the
 reviewer put it under `## 1. Blocking` or `## 2. Non-blocking` — writing one response file
 per findings file and checking each with `scripts/check-response.R`. Fix every real problem.
-If any fix resolves a Blocking finding or changes package code or an existing assertion, spawn
-round 2 using `references/subagents/post-exec-reviewer.md` (strictly delta-only). Review-fix
-commits touching only comments or docs follow the comment-fix rule below or stage 7's draft
-review without forcing a round-2 code pass.
+If any fix changes package code, existing assertions, or package metadata — or resolves a
+Blocking finding other than a comment- or doc-only edit — spawn round 2 using
+`references/subagents/post-exec-reviewer.md` (strictly delta-only). Review-fix commits
+touching only comments or docs follow the comment-fix rule below (`check-comment-commit.R`) or
+stage 7's draft review without forcing a round-2 code pass, even if the reviewer placed the
+item under `## 1. Blocking`. If you dispute a round-1 `## 1. Blocking` finding (for example a
+false positive, a pre-existing issue, or a convention misunderstanding because round-1
+reviewers do not hold `plan.md` or `.workflow/PROFILE.md`), record your reasoned rebuttal in
+the response file; if the disputed claim concerns package code or behavior rather than a
+clearly inapplicable convention or demonstrably false reading, verify it with a delta round
+(or the targeted suspicion round below) or escalate it to the maintainer rather than silently
+dismissing a live code disagreement.
 
 **Cap automated post-execution review at 3 rounds per review phase.** The two parallel round-1
 reviews count together as round 1, so a post-fix delta pass via `post-exec-reviewer.md` is
