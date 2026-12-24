@@ -84,7 +84,7 @@ working around it.
   - [ ] then, before implementing: one PR or more? → Decision Log
 - [ ] 4. implement (inline by default; implementer subagent opt-in)
 - [ ] 5. the per-PR CRAN gate
-- [ ] 6. post-execution review subagent + drift sentinel (post-implementation)
+- [ ] 6. post-execution review (round-1 pair + delta rounds) + drift sentinel (post-implementation)
   - [ ] iterate to convergence
 - [ ] 7. close the loop and open the PR
   - [ ] disposition sweep → PR description draft → draft review → push → open PR targeting main
@@ -211,24 +211,39 @@ Every PR must leave the package CRAN-ready.
 
 ### 6. Review the implementation
 
-A **post-execution review subagent** pass per
-**[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)**,
-plus the **drift sentinel** post-implementation pass. Both read the diff directly — never
-via the author's summary.
+Round 1 spawns **two independent first-round reviewers** in parallel per
+**[references/subagents/first-round-reviewer.md](references/subagents/first-round-reviewer.md)**,
+alongside the **drift sentinel** post-implementation pass. All three read the diff directly —
+never via the author's summary — and the first-round pair receives only its brief, the diff,
+and the methodology document (no plan, profile, or other skill files). Later rounds (delta
+rounds 2–3) use
+**[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)**.
 
 The sentinel's `Verdict: BLOCKED` gates the **push**, not the commit — you (or an opt-in
-implementer) commit on the branch as you work, and nothing is published until both reviewers
-converge. If the sentinel blocks and the post-exec reviewer says LGTM, **the sentinel wins**:
-hold the push until its BLOCKERs are addressed with follow-up commits. Sentinel `NEEDS_CHANGES`
-(NOTEs/WARNINGs only) is dispositioned in the response file and PR description and **never
-triggers a `sentinel_post_v2.md` re-run**.
+implementer) commit on the branch as you work, and nothing is published until all reviewers
+converge. If the sentinel blocks and the post-exec reviewers report no blockers, **the
+sentinel wins**: hold the push until its BLOCKERs are addressed with follow-up commits.
+Sentinel `NEEDS_CHANGES` (NOTEs/WARNINGs only) is dispositioned in the response file and PR
+description and **never triggers a `sentinel_post_v2.md` re-run**.
 
-**Cap automated post-execution review at 3 rounds per review phase.** Convergence is zero
-Blocking findings (non-blocking streamlining/clarity and pre-existing items are
-dispositioned in the response file without forcing another round). Stage 7's short draft
-review does **not** count toward the 3-round cap, and the 3-round budget restarts for each
-stage 8 maintainer review round. If Blocking findings remain after 3 rounds, stop iterating
-and escalate the remaining open items to the maintainer rather than spawning round 4.
+**Orchestrator triage of round 1 findings.** Because `first-round-reviewer.md` intentionally
+omits a severity rubric, review and answer **every** finding from both round-1 files
+(`post_execution_review_a.md` and `post_execution_review_b.md`), regardless of whether the
+reviewer put it under `## 1. Blocking` or `## 2. Non-blocking` — writing one response file
+per findings file and checking each with `scripts/check-response.R`. Fix every real problem.
+If any fix resolves a Blocking finding or changes package code or an existing assertion, spawn
+round 2 using `references/subagents/post-exec-reviewer.md` (strictly delta-only). Review-fix
+commits touching only comments or docs follow the comment-fix rule below or stage 7's draft
+review without forcing a round-2 code pass.
+
+**Cap automated post-execution review at 3 rounds per review phase.** The two parallel round-1
+reviews count together as round 1, so a post-fix delta pass via `post-exec-reviewer.md` is
+round 2 (`post_execution_review_v2.md`). Convergence is zero Blocking findings (non-blocking
+streamlining/clarity and pre-existing items in later rounds are dispositioned in the response
+file without forcing another round). Stage 7's short draft review does **not** count toward
+the 3-round cap, and the 3-round budget restarts for each stage 8 maintainer review round. If
+Blocking findings remain after 3 rounds, stop iterating and escalate the remaining open items
+to the maintainer rather than spawning round 4.
 
 **When a specific suspicion outlives a round** — a claim corrected before, a header wrong
 twice, an assertion whose reach nobody has measured — spend the next round on that question
@@ -240,9 +255,10 @@ per the [roster](references/execplan.md#artifact-names) — and it is not a stag
 owes one, not running one is not a finding, and the checklist gains no line.
 
 **Write the response files — the ones
-[references/execplan.md](references/execplan.md#artifact-names) names, one answering the
-post-execution review and one answering the sentinel's post-implementation pass — from the
-findings files, item by item, never from a subagent's returned summary.** A summary is
+[references/execplan.md](references/execplan.md#artifact-names) names, one answering each
+post-execution review file (both round-1 files separately, plus each later `_v#` round) and
+one answering the sentinel's post-implementation pass — from the findings files, item by item,
+never from a subagent's returned summary.** A summary is
 organised around what you asked; a findings file is organised around what the reviewer found,
 and they diverge exactly where you did not think to look. Items have been lost in that gap
 while the plan recorded them as applied. Every numbered item gets a disposition, "applied"
@@ -305,15 +321,20 @@ only the text under `# Suggested body` to `--body-file`. Then queue and artifact
 closed issues out of the queue doc, merged branches' `.plans/<branch>/` folders removed.
 
 **Before pushing, get the PR draft reviewed.** Every cycle runs a short draft-review pass by a
-fresh post-execution reviewer over the PR-description draft: open each cited issue to verify
-its claim and status, check the draft's claims against the branch diff, and check
-[§ Public text](references/git-and-pr.md#public-text). If any commit also landed after the last
-review pass touching code, tests, package metadata (`R/`, `src/`, `tests/`, `NAMESPACE`,
-`DESCRIPTION`, or the `.Rmd` source of a generated package), or user-facing docs (`NEWS.md`,
-`vignettes/`, `man/*.Rd`) — excluding review-round `.R` comment-fix commits verified with
-`check-comment-commit.R` — include that commit range (`<last-reviewed-sha>..HEAD`) in the same
-pass and ask whether any change, or a copy elsewhere of a claim it modifies, crosses the bar
-that
+fresh post-execution reviewer
+([references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md#stage-7-draft-review))
+over the PR-description draft: open each cited issue to verify its claim and status, check the
+draft's claims against the branch diff, check
+[§ Public text](references/git-and-pr.md#public-text), and — because round-1 reviewers do not
+read `plan.md` — check **plan-vs-code correspondence**: verify that the finished change
+delivers what `plan.md`'s `Purpose / Big Picture` promised (with any intentional gap recorded
+in the `Decision Log`) and introduces no unmentioned exports, arguments, or dependencies. If
+any commit also landed after the last review pass touching code, tests, package metadata
+(`R/`, `src/`, `tests/`, `NAMESPACE`, `DESCRIPTION`, or the `.Rmd` source of a generated
+package), or user-facing docs (`NEWS.md`, `vignettes/`, `man/*.Rd`) — excluding review-round
+`.R` comment-fix commits verified with `check-comment-commit.R` — include that commit range
+(`<last-reviewed-sha>..HEAD`) in the same pass and ask whether any change, or a copy elsewhere
+of a claim it modifies, crosses the bar that
 [its § Severity classification](references/subagents/post-exec-reviewer.md#severity-classification)
 sets for that kind of text. Its output is the post-execution review's next `_v#`, answered as
 stage 6 answers a round. A fix for a Blocking finding, or any change to package code or to an
@@ -474,7 +495,8 @@ issue tracker, not in a process doc.
 | **[references/subagents/plan-reviewer.md](references/subagents/plan-reviewer.md)** | Briefing the pre-implementation plan reviewer |
 | **[references/subagents/implementer.md](references/subagents/implementer.md)** | Opt-in delegated implementation (and the comment rules for stage 4) |
 | **[references/subagents/sentinel.md](references/subagents/sentinel.md)** | Briefing the drift sentinel (both passes) |
-| **[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)** | Briefing the post-execution reviewer |
+| **[references/subagents/first-round-reviewer.md](references/subagents/first-round-reviewer.md)** | Briefing the parallel round-1 post-execution reviewers (stage 6 round 1) |
+| **[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)** | Briefing the post-execution reviewer for delta rounds 2–3, stage 7 draft reviews, and stage 8 maintainer review rounds |
 | **[guides/periodic-review.md](guides/periodic-review.md)** | Running the quarterly codebase sweep — occasional, opt-in |
 | **[guides/litr.md](guides/litr.md)** | Only if the package is built from a source document rather than `R/` |
 | **[guides/blas-failures.md](guides/blas-failures.md)** | CRAN reports a failure on an alternative BLAS, or before submitting a package whose tests compare separately computed results |

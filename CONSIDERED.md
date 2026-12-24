@@ -72,6 +72,10 @@ or set a budget. Proposed because #493's cycle reached the account's weekly usag
 aside because each option gives a subagent less to work from.
 
 - 2026-10-01, PR #493
+- 2026-12-24, gregfaletto/r-package-dev-skill#17, gregfaletto/r-package-dev-skill#20 —
+  reopened for stage 6 round 1: handing two parallel first-round reviewers only a minimal
+  brief without the full skill reference files or `plan.md`, while keeping
+  `post-exec-reviewer.md` for delta rounds and stage 7's draft review.
 
 ## Reading imports from `NAMESPACE`
 

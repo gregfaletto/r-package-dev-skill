@@ -138,7 +138,8 @@ document instead of the generated `DESCRIPTION`.
         plan-reviewer.md                    pre-implementation review
         implementer.md                      opt-in delegated implementation
         sentinel.md                         drift checks; its BLOCKED gates the push
-        post-exec-reviewer.md               pre-merge review
+        first-round-reviewer.md             stage-6 round-1 parallel review (minimal brief)
+        post-exec-reviewer.md               delta rounds, stage-7 draft review, stage-8 rounds
     guides/
       periodic-review.md                    the quarterly codebase sweep — occasional
       litr.md                               only for packages built from a source document
