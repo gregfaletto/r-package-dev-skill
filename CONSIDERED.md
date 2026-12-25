@@ -84,6 +84,9 @@ aside because each option gives a subagent less to work from.
   decoupled `references/subagents/plan-reviewer.md` from `post-exec-reviewer.md` and
   `lessons.md`, preloading only `execplan.md`, `cran-gate.md`, `git-and-pr.md`, and
   `object-systems.md`.
+- 2026-12-25, gregfaletto/r-package-dev-skill#22 — a short brief for the sentinel's pass over
+  the finished change, without the plan, the profile or the reference files. Set aside after a
+  test: it found about as much but saved too little.
 
 ## Reading imports from `NAMESPACE`
 
