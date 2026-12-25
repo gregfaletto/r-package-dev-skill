@@ -111,6 +111,9 @@ maintainer can confirm the judgment.
 
 ## When ready to submit
 
+> **Orchestrator through the end of this section.** Re-running the pre-push gate, pushing, and
+> opening the PR are yours; no subagent pushes or opens a PR.
+
 **6. Re-run the per-PR CRAN gate.** See [cran-gate.md](cran-gate.md). If the formatter
 modified files, stage and commit those changes before pushing.
 
@@ -373,6 +376,9 @@ from"** (the maintainer reviews themselves). Under the other models:
   PR, and follow `CONTRIBUTING.md`, which outranks this skill.
 
 ## CI
+
+> **Orchestrator through the end of this section.** Watching CI and handling handoff are yours;
+> no subagent opens a PR or watches CI.
 
 If the profile's CI field is `none`, the local check is the gate and there is nothing to
 wait on. Otherwise the local gate becomes pre-flight: open the PR, then

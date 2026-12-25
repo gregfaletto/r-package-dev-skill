@@ -163,10 +163,11 @@ Subagent working files go in a `scratch/` subdirectory apiece.
 Stage 6 round 1 spawns two independent reviewers in parallel on a minimal brief
 (`post_execution_review_a.md` and `post_execution_review_b.md`), without the ExecPlan or the
 full skill reference files. A `_v2` on a review means a later round ran — either a delta round
-after fixes or stage 7's draft review, which checks the PR description draft and plan-vs-code
-correspondence. The post-execution review always has a `_v2`, because stage 7's draft review
-always runs before the push. No round ever overwrites an earlier one, because the agent's own
-end-of-cycle sweep for deferred items works by grepping this folder.
+after fixes (`post-exec-reviewer.md`) or stage 7's draft review (`draft-reviewer.md`), which
+checks the PR description draft and plan-vs-code correspondence. The post-execution review
+always has a `_v2`, because stage 7's draft review always runs before the push. No round ever
+overwrites an earlier one, because the agent's own end-of-cycle sweep for deferred items works
+by grepping this folder.
 
 Because the sentinel's pre-implementation and post-implementation passes have separate names
 instead of a shared one with a suffix, a missing post pass is visible. `SKILL.md` makes that

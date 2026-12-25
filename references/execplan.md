@@ -334,14 +334,14 @@ Everything below sits in `.plans/<branch>/`, is gitignored, and is deleted when 
 | The author's response to it | `sentinel_post_response.md` | the orchestrator |
 | Round-1 post-execution review findings (parallel pair) | `post_execution_review_a.md`, `post_execution_review_b.md` | the first-round reviewers |
 | The author's responses to them | `post_execution_review_a_response.md`, `post_execution_review_b_response.md` | the orchestrator |
-| Later post-execution review findings (delta rounds 2–3, stage 7 draft review, stage 8 rounds) | `post_execution_review_v2.md`, `post_execution_review_v3.md`, … | the post-execution reviewer |
+| Later post-execution review findings (delta rounds 2–3, stage 7 draft review, stage 8 rounds) | `post_execution_review_v2.md`, `post_execution_review_v3.md`, … | the post-execution or draft reviewer |
 | The author's response to each later round | `post_execution_review_v2_response.md`, `post_execution_review_v3_response.md`, … | the orchestrator |
 | PR title and body, before it is posted | `<branch>_pr_description.md` | the orchestrator |
 | One subagent's working files | `scratch/<role>/` | that subagent |
 
 `<role>` is the subagent's own name, spelled as its brief spells it — `plan-reviewer`,
-`implementer`, `sentinel`, `first-round-a`, `first-round-b`, `post-exec-reviewer`. A subagent
-creates its directory, writes only inside it, and deletes only it.
+`implementer`, `sentinel`, `first-round-a`, `first-round-b`, `post-exec-reviewer`,
+`draft-reviewer`. A subagent creates its directory, writes only inside it, and deletes only it.
 
 **A later round appends `_v2`, `_v3`, … to the base name and never overwrites an earlier
 round** — `plan_review_v2.md`, `sentinel_post_v2.md`, `post_execution_review_v2.md`,
