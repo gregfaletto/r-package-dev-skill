@@ -86,14 +86,15 @@ uncommitted work. When you are done delete **only your own subdirectory**, never
 `scratch/`, where siblings keep their working state — a sentinel that wiped the whole
 directory on its way out took the post-execution reviewer's in-flight artifacts with it.
 
-**Before reporting a figure as unsourced, check the post-execution reviewer's file.** You run
-alongside it, so read the **highest-numbered** `post_execution_review*.md` in
-`.plans/<branch>/`, or the path the orchestrator named — successive rounds save to `_v2.md`,
-`_v3.md`, and a stale round-1 file is worse than none. If it is absent or half-written, say so
-rather than reporting the number as untraceable. A sentinel once flagged a PR-body
-figure as unsupported that the post-exec reviewer had measured and published a minute earlier,
-and a correctly-measured number was replaced with vaguer prose. Independence means not adopting
-its conclusions, not refusing to look at its evidence.
+**Before reporting a figure as unsourced, check the post-execution review files.** You run
+alongside them, so read the **highest-numbered** `post_execution_review_v#.md` in
+`.plans/<branch>/` if one exists — or both `post_execution_review_a.md` and
+`post_execution_review_b.md` when no `_v#` exists yet — or the path(s) the orchestrator named;
+successive rounds save to `_v2.md`, `_v3.md`, and a stale round-1 file is worse than none. If
+a file is absent or half-written, say so rather than reporting the number as untraceable. A
+sentinel once flagged a PR-body figure as unsupported that the post-exec reviewer had measured
+and published a minute earlier, and a correctly-measured number was replaced with vaguer
+prose. Independence means not adopting its conclusions, not refusing to look at its evidence.
 
 Your output is a single markdown file: `.plans/<branch>/sentinel_pre.md` for the
 pre-implementation pass, `.plans/<branch>/sentinel_post.md` for the post-implementation one.
@@ -431,9 +432,10 @@ they are separate names.** A re-run of either pass is that pass's next round and
 the first line, and remove that line only when you have finished.** A pass that composes its
 whole file at the end loses every measurement it made if it is killed mid-run — by a usage
 limit, a timeout, or a crash — and partial findings someone can read beat a clean slate. The
-header matters twice over here: the post-execution reviewer runs beside your
-post-implementation pass and is told to expect exactly that on a file still being written, so a
-`Verdict:` line appearing without one reads as a finished gate.
+header matters twice over when you run beside a full post-execution reviewer pass (such as a
+stage-8 delta round, rather than stage 6's minimal round-1 pair): that reviewer is told to
+expect `IN PROGRESS` on a file still being written, so a `Verdict:` line appearing without one
+reads as a finished gate.
 
     # Drift-Sentinel Feedback — <branch-name>
 

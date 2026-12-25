@@ -20,16 +20,18 @@ Read it once at the start of a session, then use whatever your harness provides.
 
 ## The one hard requirement
 
-**Subagents.** The cycle spawns a plan reviewer, a post-execution reviewer, and the drift
-sentinel on both its pre-implementation and its post-implementation pass (plus an optional
-implementer subagent for context-swamping refactors); the periodic review fans out one agent
-per lens, all at once, which is the concurrency your harness has to supply. This is not
-decoration — it is the mechanism:
+**Subagents.** The cycle spawns a plan reviewer, two parallel first-round reviewers in stage 6
+round 1, a post-execution reviewer for delta rounds, stage 7's draft review, and stage 8
+rounds, and the drift sentinel on both its pre-implementation and its post-implementation pass
+(plus an optional implementer subagent for context-swamping refactors); the periodic review
+fans out one agent per lens, all at once, which is the concurrency your harness has to supply.
+This is not decoration — it is the mechanism:
 
 - The **plan reviewer must not be the plan's author.** A reviewer that shares the author's
   context inherits the author's blind spots and agrees with itself.
-- The **post-execution reviewer reads the diff directly**, not the author's summary. A
-  summary is the author's account of what changed; the diff is what actually changed.
+- The **first-round and post-execution reviewers read the diff directly**, not the author's
+  summary. A summary is the author's account of what changed; the diff is what actually
+  changed.
 - The **implementer (opt-in)** runs in a clean context when a refactor would swamp the
   orchestrator's context with diff and test output. Because this is an efficiency argument
   rather than a correctness one, stage 4 defaults to inline implementation.
@@ -80,21 +82,24 @@ spawning.
 the files that own the rules it checks against — the gate bars, the acceptance criteria, the
 object-system checks. They are listed because a brief that *pointed* at them without being
 given them would point at nothing, and the alternative — copying the rules into each brief —
-is how the same rule ends up stated in five files and corrected in three. Every brief also
-opens by checking what it received and reporting anything missing, so an omission surfaces as
-"NOT PERFORMED" rather than as a bar reconstructed from priors.
+is how the same rule ends up stated in five files and corrected in three. Every brief that
+relies on rule files (all except `first-round-reviewer.md`, which intentionally takes no skill
+reference files, plan, or profile) also opens by checking what it received and reporting
+anything missing, so an omission surfaces as "NOT PERFORMED" rather than as a bar
+reconstructed from priors.
 
 ## Have subagents write as they go
 
-**Each brief that produces a review file tells its own subagent to create that file on its
-first finding and append as it works, headed `IN PROGRESS` until it finishes** — the planning
-reviewer's, the sentinel's, and the post-execution reviewer's, each in the section that already
-owns where its output goes. The instruction lives in the brief rather than in your prompt
-because the brief is handed over every time; an orchestrator asked to retype a reliability rule
-into every spawn eventually does not, and the post-execution reviewer's expectation that a live
-sentinel pass is "still headed `IN PROGRESS`" would then be a claim about a header nothing
-wrote. The implementer's analogue is its own rule to commit on the branch as it goes. You do
-not need to repeat any of it.
+**Each full review brief tells its own subagent to create its file on its first finding and
+append as it works, headed `IN PROGRESS` until it finishes** — the planning reviewer's, the
+sentinel's, and the post-execution reviewer's, each in the section that already owns where its
+output goes. (`first-round-reviewer.md` is the deliberate exception: it stays minimal and
+omits the `IN PROGRESS` protocol.) The instruction lives in the brief rather than in your
+prompt because the brief is handed over every time; an orchestrator asked to retype a
+reliability rule into every spawn eventually does not, and the post-execution reviewer's
+expectation that a concurrent sentinel re-run is "still headed `IN PROGRESS`" would then be a
+claim about a header nothing wrote. The implementer's analogue is its own rule to commit on
+the branch as it goes. You do not need to repeat any of it.
 
 A reviewer that composes its whole file at the end loses everything if it is killed mid-run —
 by a usage limit, a timeout, or a crash — including the expensive measurements it already made.

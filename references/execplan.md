@@ -332,22 +332,28 @@ Everything below sits in `.plans/<branch>/`, is gitignored, and is deleted when 
 | The author's response to it | `sentinel_pre_response.md` | the orchestrator |
 | Drift check on the diff, before the push | `sentinel_post.md` | the drift sentinel |
 | The author's response to it | `sentinel_post_response.md` | the orchestrator |
-| Post-execution review findings | `post_execution_review.md` | the post-execution reviewer |
-| The author's response to them | `post_execution_review_response.md` | the orchestrator |
+| Round-1 post-execution review findings (parallel pair) | `post_execution_review_a.md`, `post_execution_review_b.md` | the first-round reviewers |
+| The author's responses to them | `post_execution_review_a_response.md`, `post_execution_review_b_response.md` | the orchestrator |
+| Later post-execution review findings (delta rounds 2–3, stage 7 draft review, stage 8 rounds) | `post_execution_review_v2.md`, `post_execution_review_v3.md`, … | the post-execution reviewer |
+| The author's response to each later round | `post_execution_review_v2_response.md`, `post_execution_review_v3_response.md`, … | the orchestrator |
 | PR title and body, before it is posted | `<branch>_pr_description.md` | the orchestrator |
 | One subagent's working files | `scratch/<role>/` | that subagent |
 
 `<role>` is the subagent's own name, spelled as its brief spells it — `plan-reviewer`,
-`implementer`, `sentinel`, `post-exec-reviewer`. A subagent creates its directory, writes only
-inside it, and deletes only it.
+`implementer`, `sentinel`, `first-round-a`, `first-round-b`, `post-exec-reviewer`. A subagent
+creates its directory, writes only inside it, and deletes only it.
 
 **A later round appends `_v2`, `_v3`, … to the base name and never overwrites an earlier
 round** — `plan_review_v2.md`, `sentinel_post_v2.md`, `post_execution_review_v2.md`,
-`scratch/sentinel-v2/`. A response is versioned off the round it answers, so round 2's
-dispositions go to `plan_review_v2_response.md`, `sentinel_post_v2_response.md` and
-`post_execution_review_v2_response.md`. Criterion 14's disposition sweep greps this folder: a
-round-2 file written over round 1's takes round 1's deferred items out of the sweep's reach and
-leaves nothing behind to say they ever existed.
+`scratch/sentinel-v2/`. For post-execution review, stage 6 round 1 writes the parallel pair
+`post_execution_review_a.md` and `post_execution_review_b.md` (answered individually by
+`post_execution_review_a_response.md` and `post_execution_review_b_response.md`), and the next
+pass — whether a stage-6 delta round 2, stage 7's draft review, or a stage-8 round — writes
+`post_execution_review_v2.md`, then `_v3.md`, and so on. A response is versioned off the round
+it answers, so round 2's dispositions go to `plan_review_v2_response.md`,
+`sentinel_post_v2_response.md` and `post_execution_review_v2_response.md`. Criterion 14's
+disposition sweep greps this folder: a round-2 file written over round 1's takes round 1's
+deferred items out of the sweep's reach and leaves nothing behind to say they ever existed.
 
 **Each pass's findings get their own response file, whoever writes the dispositions.** Folding
 the sentinel's into the sibling reviewer's response is what a cycle reaches for when one agent
@@ -493,15 +499,16 @@ would have caught the defect that shipped.
     headings, **rewritten to match the branch's final scope**. Only the text under
     `# Suggested body` becomes the PR body.
 
-13. **Post-execution review subagent and drift sentinel invoked before pushing.** The
-    implementation is already committed on the branch by this point; nothing is published
-    until both converge. **Every round of every pass leaves a findings file and the author's
-    response beside it**, under the names [Artifact names](#artifact-names) defines — round 2
-    owes a response as much as round 1 does, and the sentinel owes one as much as its sibling
-    does. Blockers fixed in follow-up commits on the same branch, convergence (no blockers)
-    reached before the PR opens. **What may be downshifted for a small change, and what may
-    not, is the skill's downshift table — this criterion does not restate it, and dropping a
-    stage outright is the maintainer's call rather than the orchestrator's.** (The
+13. **Post-execution review subagents (the parallel round-1 pair, plus any delta rounds) and
+    drift sentinel invoked before pushing.** The implementation is already committed on the
+    branch by this point; nothing is published until all converge. **Every pass leaves a
+    findings file and the author's response beside it**, under the names
+    [Artifact names](#artifact-names) defines — both round-1 files get their own response
+    files, round 2 owes a response as much as round 1 does, and the sentinel owes one as much
+    as its siblings do. Blockers fixed in follow-up commits on the same branch, convergence
+    (no blockers) reached before the PR opens. **What may be downshifted for a small change,
+    and what may not, is the skill's downshift table — this criterion does not restate it, and
+    dropping a stage outright is the maintainer's call rather than the orchestrator's.** (The
     post-execution review is on the never-downshift side of that table: it is the only pass
     that always reads the diff.)
 
