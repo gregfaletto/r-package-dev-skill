@@ -4,9 +4,10 @@
 > (two parallel independent reviewers), not this file. Spawn a subagent from **this** brief
 > (see `references/harness-notes.md`) for: stage 6 delta rounds 2–3 (when round-1 fixes
 > touched package code, existing assertions, or package metadata, or resolved a non-comment,
-> non-doc Blocking finding), stage 7's mandatory short draft review before every push (covering
-> the PR-description draft, plan-vs-code correspondence, issue alignment, and any late commits
-> since the last review pass), and stage 8's maintainer-review rounds (delta-only
+> non-doc Blocking finding), delta passes for commits supplying missing work found by stage
+> 7's plan or alignment check, stage 7's mandatory short draft review before every push
+> (covering the PR-description draft, plan-vs-code correspondence, issue alignment, and any
+> late commits since the last review pass), and stage 8's maintainer-review rounds (delta-only
 > code/test/metadata pass or short draft review); say which you are spawning.
 > Brief it with: the branch name, the SHA of the implementation commit (so empirical
 > checks are reproducible), `<prior-sha>` for delta rounds, the PR-description draft path
@@ -791,9 +792,9 @@ can be elegant — and the underlying issue may still be unresolved.
   PR time; do not read the absence as evidence the PR should be split.
 
 **A real gap in any alignment above is a blocker** — the PR's claim doesn't match its content.
-An intentional, documented gap ("partially fixes; follow-up handles the rest") is not one, and
-at your stage the plan's `Decision Log` is the only place it can be — by default the PR body is
-not drafted until after you run. Where the plan documents one, name it as one the PR body owes.
+An intentional gap ("partially fixes; follow-up handles the rest") is not one if the plan
+records it in the `Decision Log` or `Surprises & Discoveries`. If the PR draft doesn't mention
+it, report that as Non-blocking. If there is no draft yet, name it as one the PR body owes.
 
 ## Escalation
 

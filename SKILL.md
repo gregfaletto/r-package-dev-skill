@@ -346,12 +346,14 @@ pass and ask whether any change, or a copy elsewhere of a claim it modifies, cro
 that
 [its § Severity classification](references/subagents/post-exec-reviewer.md#severity-classification)
 sets for that kind of text. Its output is the post-execution review's next `_v#`, answered as
-stage 6 answers a round. If the plan or alignment check prompts new code supplying missing
-work, send that commit back through stage 6. Otherwise, a fix for a Blocking finding, or any
-change to package code or to an existing assertion, gets one more draft review before the
-push, and only one. If that one finds more code problems, escalate the Blocking ones to the
-maintainer and file or drop the rest. A test added for a Non-blocking item gets none, and
-neither does a fix to text.
+stage 6 answers a round. If the plan or alignment check finds missing work, review the commits
+that supply it as stage 8 reviews new code: a delta-only post-execution pass
+(`post-exec-reviewer.md`, next `_v#`) plus the sentinel's post-implementation pass, with a
+fresh 3-round cap. Then run the draft review once more. Otherwise, a fix for a Blocking
+finding, or any change to package code or to an existing assertion, gets one more draft review
+before the push, and only one. If that one finds more code problems, escalate the Blocking
+ones to the maintainer and file or drop the rest. A test added for a Non-blocking item gets
+none, and neither does a fix to text.
 
 Then push and open the PR targeting `main`.
 
