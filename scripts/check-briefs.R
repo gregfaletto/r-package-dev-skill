@@ -524,8 +524,8 @@ check_brief <- function(brief_rel, root, corpus, roles, headings_by, orch_by, or
     src <- read_md(file.path(root, path_rel))
     skip <- rep(FALSE, length(src))
     ## An Orchestrator block is addressed to the orchestrator whichever agent happens to be
-    ## holding the file: a plan reviewer is handed post-exec-reviewer.md as its review
-    ## specification and reads that brief's block too.
+    ## holding the file: a brief that hands over another brief as its review specification
+    ## reads that file's block too.
     for (orch in orch_by[[path_rel]]) skip[orch[1]:orch[2]] <- TRUE
     ## The heading-bounded marker means the same thing, so the two masks are one union.
     for (sec in orch_sec_by[[path_rel]]) skip[sec[1]:sec[2]] <- TRUE
@@ -887,9 +887,8 @@ write_fixture <- function(d) {
     "Gate summary: nothing but pasted tool output.",                          # 26
     "```", ""))                                                               # 27, 28
 
-  ## Hands demo.md over as a review specification, the way the planning reviewer is handed
-  ## the post-execution reviewer's brief -- so demo.md's own Orchestrator block gets read by
-  ## an agent it does not address.
+  ## Hands demo.md over as a review specification, as one brief can hand over another -- so
+  ## demo.md's own Orchestrator block gets read by an agent it does not address.
   w("references/subagents/other.md", c(
     "# Post-execution reviewer", "",
     "> **Orchestrator:** spawn a subagent (see `references/harness-notes.md`) after the",

@@ -80,6 +80,10 @@ aside because each option gives a subagent less to work from.
   stage 8's prose/PR-body rounds: a short brief of its own
   (`references/subagents/draft-reviewer.md`), with `references/git-and-pr.md` as the only
   reference file.
+- 2026-12-25, gregfaletto/r-package-dev-skill#22 — adopted for stage 3's plan review:
+  decoupled `references/subagents/plan-reviewer.md` from `post-exec-reviewer.md` and
+  `lessons.md`, preloading only `execplan.md`, `cran-gate.md`, `git-and-pr.md`, and
+  `object-systems.md`.
 
 ## Reading imports from `NAMESPACE`
 

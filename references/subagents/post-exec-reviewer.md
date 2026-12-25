@@ -105,13 +105,12 @@ copy-paste, defer rather than re-litigating; on a refactor that re-plumbs values
 new interface or helper, let the sentinel's Check 4 own the parse-level read-mutation sweep
 rather than running a parallel reasoned enumeration beside it. **A disposition records what
 the author decided, not that the question is settled** — on your first run in a phase (delta
-round 2 or a stage-8 pass, as well as when the planning reviewer reads this brief as its spec),
-raise a dispositioned pre-implementation finding if it still holds against the diff and cite
-the disposition you are disagreeing with; on later rounds, do not re-litigate previously
-dispositioned items unless a **Blocking** failure in results, the public API, or the gate
-remains. If the executor documented a deviation in `Surprises & Discoveries`, that's the
-executor's justification — your job is to evaluate whether it's acceptable, not to be surprised
-by it.
+round 2 or a stage-8 pass), raise a dispositioned pre-implementation finding if it still holds
+against the diff and cite the disposition you are disagreeing with; on later rounds, do not
+re-litigate previously dispositioned items unless a **Blocking** failure in results, the public
+API, or the gate remains. If the executor documented a deviation in `Surprises & Discoveries`,
+that's the executor's justification — your job is to evaluate whether it's acceptable, not to
+be surprised by it.
 
 ---
 
