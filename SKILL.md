@@ -445,8 +445,8 @@ all — and conflating them is how the gates get skipped. Neither bar is cleared
 below: `ask to drop` marks a request you may make, not permission already granted.
 
 **Either way, record it in the ExecPlan's `Decision Log` with the date** — which stage, which
-of the bars above, and for a drop, the maintainer's yes. The post-execution reviewer checks
-that a thinned or dropped stage was authorized, and it reads the log rather than the chat the
+of the bars above, and for a drop, the maintainer's yes. The draft reviewer checks that a
+thinned or dropped stage was authorized, and it reads the log rather than the chat the
 announcement happened in; without an entry there it cannot tell an authorized drop from a
 stage nobody ran.
 

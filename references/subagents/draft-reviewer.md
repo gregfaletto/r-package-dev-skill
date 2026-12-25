@@ -7,11 +7,11 @@
 > name, default branch and `git diff` command, `HEAD` commit SHA, `.workflow/PROFILE.md`, the
 > ExecPlan (`.plans/<branch>/plan.md`), prior-stage artifacts in `.plans/<branch>/`
 > (`plan_review*.md`, `sentinel_pre*.md`, `post_execution_review*.md`, `sentinel_post*.md`),
-> the PR-description draft (`.plans/<branch>/<branch>_pr_description.md`, or the open PR in
-> stage 8), any optional `<last-reviewed-sha>..HEAD` late-commit range (commits after the last
-> review pass touching code, tests, package metadata, or user-facing docs, excluding `.R`
-> comment-fix commits verified with `check-comment-commit.R`), the output path (next unused
-> `.plans/<branch>/post_execution_review_v#.md`), and its scratch folder
+> the PR-description draft (`.plans/<branch>/<branch>_pr_description.md`, updated first when
+> reviewing a stage-8 PR-body edit), any optional `<last-reviewed-sha>..HEAD` late-commit range
+> (commits after the last review pass touching code, tests, package metadata, or user-facing
+> docs, excluding `.R` comment-fix commits verified with `check-comment-commit.R`), the output
+> path (next unused `.plans/<branch>/post_execution_review_v#.md`), and its scratch folder
 > (`.plans/<branch>/scratch/draft-reviewer/`).
 >
 > **On a generated package (`.workflow/PROFILE.md` § 2):** pass the `git diff` command with the
@@ -46,11 +46,11 @@ changed, explain why in `## 4.`.
 
 ## What to check
 
-1. **PR-description draft (or open PR in stage 8).** Open every cited issue (`gh issue view
-   <n>`) to verify its claim and status. Check every claim in the PR-description draft (or
-   open PR body) against `git diff origin/main`. Check `references/git-and-pr.md` § "Public
-   text" (no private person named or private correspondence quoted; address the maintainer as
-   "you").
+1. **PR-description draft.** Open every cited issue (`gh issue view <n>`) to verify its claim
+   and status. Check every claim in the PR-description draft (the edited draft file before
+   publishing, in both stage 7 and stage 8) against `git diff origin/main`. Check
+   `references/git-and-pr.md` § "Public text" (no private person named or private
+   correspondence quoted; address the maintainer as "you").
 2. **Plan-vs-code correspondence and issue alignment.** Stage 6 round-1 reviewers do not read
    `plan.md` or the issue, so this pass checks the finished diff against both:
    - Read `plan.md`'s `Purpose / Big Picture`, `Interfaces and Dependencies`, `Decision Log`,
@@ -82,11 +82,13 @@ changed, explain why in `## 4.`.
      `sentinel_pre.md` / `sentinel_pre_response.md` (and any `_v#` pairs),
      `post_execution_review_a.md` / `post_execution_review_a_response.md`,
      `post_execution_review_b.md` / `post_execution_review_b_response.md` (plus any `_v#`
-     pairs), and `sentinel_post.md` / `sentinel_post_response.md` (and any `_v#` pairs) exist
-     — or a dated `Decision Log` entry authorizes any thinned or dropped stage (**Blocking**
-     if missing without that entry). Verify no entry in `Questions for the Maintainer`
-     remains `OPEN` (**Blocking**); `Unanswered — proceeded on X` is legitimate if concrete
-     and any diff reliance on it is surfaced.
+     pairs), and `sentinel_post.md` / `sentinel_post_response.md` (and any `_v#` pairs) exist.
+     A stage that ran at reduced depth, such as the sentinel with only its post pass on a
+     small fix, needs a dated `Decision Log` entry saying so. A stage that did not run needs a
+     dated entry that records the maintainer's yes; the author's own decision to skip it is
+     not one (**Blocking** without such an entry). Verify no entry in `Questions for the
+     Maintainer` remains `OPEN` (**Blocking**); `Unanswered — proceeded on X` is legitimate if
+     concrete and any diff reliance on it is surfaced.
 3. **Late commits (`<last-reviewed-sha>..HEAD`).** If your brief includes a
    `<last-reviewed-sha>..HEAD` range, review those commits — and any other copies elsewhere in
    the repo of a claim they modify — for **Blocking** regressions or false prose/doc claims
@@ -96,9 +98,9 @@ changed, explain why in `## 4.`.
 ## Severity and prose bar
 
 - **Blocking:** unrecorded gap in deliverables or issue alignment; unmentioned export, public
-  argument, or dependency; missing required prior-stage artifact (absent a dated `Decision Log`
-  entry) or `OPEN` entry in `Questions for the Maintainer`; code, test, or metadata regression
-  in `<last-reviewed-sha>..HEAD`.
+  argument, or dependency; missing prior-stage artifact without the `Decision Log` entry that
+  item 2 asks for; `OPEN` entry in `Questions for the Maintainer`; code, test, or metadata
+  regression in `<last-reviewed-sha>..HEAD`.
 - **Non-blocking:** recorded alignment gap omitted from the PR draft; missing PR-count
   `Decision Log` entry (when pre-implementation review was not dropped); minor clarity items in
   late commits. Never blocks convergence or triggers another review round.
