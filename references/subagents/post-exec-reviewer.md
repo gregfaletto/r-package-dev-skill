@@ -1,25 +1,23 @@
 # Post-execution reviewer
 
 > **Orchestrator:** stage 6 round 1 uses `references/subagents/first-round-reviewer.md`
-> (two parallel independent reviewers), not this file. Spawn a subagent from **this** brief
-> (see `references/harness-notes.md`) for: stage 6 delta rounds 2–3 (when round-1 fixes
-> touched package code, existing assertions, or package metadata, or resolved a non-comment,
-> non-doc Blocking finding), delta passes for commits supplying missing work found by stage
-> 7's plan or alignment check, stage 7's mandatory short draft review before every push
-> (covering the PR-description draft, plan-vs-code correspondence, issue alignment, and any
-> late commits since the last review pass), and stage 8's maintainer-review rounds (delta-only
-> code/test/metadata pass or short draft review); say which you are spawning.
-> Brief it with: the branch name, the SHA of the implementation commit (so empirical
-> checks are reproducible), `<prior-sha>` for delta rounds, the PR-description draft path
-> (`.plans/<branch>/<branch>_pr_description.md`) plus any `<last-reviewed-sha>..HEAD` range
-> for stage 7 draft reviews, the path to the ExecPlan, every pre-implementation plan-review
-> round and the author's response to it (`.plans/<branch>/plan_review*.md`, so it doesn't
-> re-litigate settled items), the sentinel's pre-implementation pass and the author's response
-> to it (`.plans/<branch>/sentinel_pre*.md`, so it doesn't re-raise a finding that pass already
-> made and the author already dispositioned), any prior post-execution review rounds and their
-> responses (`.plans/<branch>/post_execution_review*.md`, including round 1's `_a` and `_b`
-> files), the repo's `.workflow/PROFILE.md`, this file as the review specification, **and the
-> files that own the rules you check against**: `references/cran-gate.md` (the gate bars),
+> (two parallel independent reviewers), and stage 7's mandatory short draft review (plus stage
+> 8 prose/PR-body-only rounds) uses `references/subagents/draft-reviewer.md`, not this file.
+> Spawn a subagent from **this** brief (see `references/harness-notes.md`) for: stage 6 delta
+> rounds 2–3 (when round-1 fixes touched package code, existing assertions, or package
+> metadata, or resolved a non-comment, non-doc Blocking finding), delta passes for commits
+> supplying missing work found by stage 7's plan or alignment check, and stage 8's delta-only
+> code/test/metadata rounds; say which you are spawning. Brief it with: the branch name, the
+> SHA of the implementation commit (so empirical checks are reproducible), `<prior-sha>` for
+> delta rounds, the open PR or PR-description draft when running in stage 8, the path to the
+> ExecPlan, every pre-implementation plan-review round and the author's response to it
+> (`.plans/<branch>/plan_review*.md`, so it doesn't re-litigate settled items), the sentinel's
+> pre-implementation pass and the author's response to it (`.plans/<branch>/sentinel_pre*.md`,
+> so it doesn't re-raise a finding that pass already made and the author dispositioned), any
+> prior post-execution review rounds and their responses
+> (`.plans/<branch>/post_execution_review*.md`, including round 1's `_a` and `_b` files), the
+> repo's `.workflow/PROFILE.md`, this file as the review specification, **and the files that
+> own the rules you check against**: `references/cran-gate.md` (the gate bars),
 > `references/execplan.md` (the acceptance criteria), `references/object-systems.md`
 > (per-system dispatch and export checks), and `references/git-and-pr.md` (NEWS and PR
 > conventions).
@@ -107,12 +105,12 @@ copy-paste, defer rather than re-litigating; on a refactor that re-plumbs values
 new interface or helper, let the sentinel's Check 4 own the parse-level read-mutation sweep
 rather than running a parallel reasoned enumeration beside it. **A disposition records what
 the author decided, not that the question is settled** — on your first run in a phase (delta
-round 2, stage 7's draft review, or a stage-8 pass), raise a dispositioned pre-implementation
-finding if it still holds against the diff and cite the disposition you are disagreeing with;
-on later rounds, do not re-litigate previously dispositioned items unless a **Blocking**
-failure in results, the public API, or the gate remains. If the executor documented a
-deviation in `Surprises & Discoveries`, that's the executor's justification — your job is to
-evaluate whether it's acceptable, not to be surprised by it.
+round 2 or a stage-8 pass), raise a dispositioned pre-implementation finding if it still holds
+against the diff and cite the disposition you are disagreeing with; on later rounds, do not
+re-litigate previously dispositioned items unless a **Blocking** failure in results, the public
+API, or the gate remains. If the executor documented a deviation in `Surprises & Discoveries`,
+that's the executor's justification — your job is to evaluate whether it's acceptable, not to
+be surprised by it.
 
 ---
 
@@ -632,12 +630,12 @@ package or file, and show the rewrite.
 
 Write to the path the orchestrator specified. Stage 6 round 1 writes
 `post_execution_review_a.md` and `post_execution_review_b.md`; your first pass in a cycle
-(whether delta round 2 or stage 7's draft review) writes
-`.plans/<branch>/post_execution_review_v2.md`, and each later pass appends `_v3.md`, `_v4.md`,
-… — **never overwrite an earlier round**; the iteration history documents which issues were
-considered and resolved. That holds however you were briefed and whoever spawned you: a second
-look at the same stage is this artifact's next round, never a file named for the agent that
-asked for it, which nothing reading this folder by name can see.
+writes `.plans/<branch>/post_execution_review_v2.md` (or the next unused `_v#` if a draft
+review already ran), and each later pass appends `_v3.md`, `_v4.md`, … — **never overwrite an
+earlier round**; the iteration history documents which issues were considered and resolved.
+That holds however you were briefed and whoever spawned you: a second look at the same stage
+is this artifact's next round, never a file named for the agent that asked for it, which
+nothing reading this folder by name can see.
 
 **Create that file on your first finding and append to it as you work, with `IN PROGRESS` as
 the first line, and remove that line only when you have finished.** A reviewer that composes
@@ -901,44 +899,6 @@ Never read, always run — in any round, including your first:
   which of the two applied. One plan claimed its battery was measured against the final test
   file at a commit that was not the tip, and re-running the battery where the branch actually
   was is what settled it.
-
-## Stage 7 draft review
-
-When spawned for stage 7's mandatory short draft review before a push (rather than a delta
-code round), keep the pass short and focused — do not re-review unchanged round-1 code hunks.
-Write your findings to the next `post_execution_review_v#.md` covering these checks:
-
-1. **PR-description draft.** Open each cited issue (`gh issue view`) to verify its claim and
-   status, check every claim in the draft against the branch diff (`git diff origin/main`),
-   and check `git-and-pr.md` § "Public text" (no private person named or private
-   correspondence quoted).
-2. **Plan-vs-code correspondence and issue alignment.** Stage 6 round 1's parallel reviewers
-   do not read `plan.md` or the issue, so this pass owns checking the finished diff against
-   both:
-   - Read `plan.md`'s `Purpose / Big Picture`, `Interfaces and Dependencies`, `Decision Log`,
-     and `Surprises & Discoveries`, and compare them against `git diff origin/main`.
-   - Apply § "Issue alignment check" (run the issue's or plan's reproduction/example, verify
-     the tests assert the agreed behavior, and check scope alignment).
-   - Verify the finished change delivers what `Purpose / Big Picture` promised. Any
-     intentional gap or deviation must be recorded in the `Decision Log` or
-     `Surprises & Discoveries` (and stated in the PR draft); an unrecorded gap is a
-     **Blocking** finding.
-   - Verify the diff introduces no unmentioned exports (`NAMESPACE`), public arguments, or
-     dependencies (`DESCRIPTION` `Imports:` / `Suggests:`) that are absent from `plan.md`,
-     `Decision Log`, and `Surprises & Discoveries`. An unmentioned export, public argument, or
-     dependency is a **Blocking** finding.
-   - Verify the earlier-stage artifacts named in `execplan.md` § "Artifact names" are present
-     (including `post_execution_review_a.md`, `post_execution_review_b.md`, their responses,
-     and `sentinel_post.md` / `sentinel_post_response.md`), that any thinned or dropped stage
-     has a dated `Decision Log` entry, and that no entry in `Questions for the Maintainer`
-     remains `OPEN`.
-3. **Late commits since the last review pass.** If the brief includes a
-   `<last-reviewed-sha>..HEAD` commit range (commits touching code, tests, package metadata,
-   or user-facing docs that landed after the last review pass, excluding `.R` comment-fix
-   commits verified with `check-comment-commit.R`), review that range — and any other copies
-   elsewhere in the repo of a claim it modifies — against § "Severity classification".
-4. **Prose findings.** Flag prose defects using the exact bar in § "Severity classification"
-   and no more.
 
 ## Calibration: what "ready for review" looks like
 

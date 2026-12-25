@@ -21,9 +21,10 @@
 > other reviewer found. Artifact and scratch names are defined in `references/execplan.md`
 > § "Artifact names".
 >
-> **Later rounds use `references/subagents/post-exec-reviewer.md`.** Every later review in the
-> cycle — delta rounds 2–3, stage 7's draft review, and stage 8's maintainer-review rounds —
-> uses `references/subagents/post-exec-reviewer.md`.
+> **Later rounds use `post-exec-reviewer.md` or `draft-reviewer.md`.** Delta rounds 2–3 and
+> stage 8 code/test/metadata rounds use `references/subagents/post-exec-reviewer.md`; stage 7's
+> draft review and stage 8 prose/PR-body-only rounds use
+> `references/subagents/draft-reviewer.md`.
 
 ---
 
