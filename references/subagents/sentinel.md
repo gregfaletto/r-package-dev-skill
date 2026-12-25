@@ -452,35 +452,41 @@ reads as a finished gate.
 
     ## Check 1: Copy-paste detection
 
-    [Findings with file:line citations and severity, or "CLEAN — no near-duplicate blocks
-    or claims found."]
+    [Findings numbered `1.1.`, `1.2.`, … with file:line citations and severity, or "CLEAN —
+    no near-duplicate blocks or claims found."]
 
     ## Check 2: Cross-method contract enforcement
 
-    [Findings, or "CLEAN — every new method that reads from a class object calls the
-    appropriate precondition." **Never "N/A"** — see the modes above; a repo with no
-    convention gets NOTEs, not an exemption.]
+    [Findings numbered `2.1.`, `2.2.`, …, or "CLEAN — every new method that reads from a
+    class object calls the appropriate precondition." **Never "N/A"** — see the modes above;
+    a repo with no convention gets NOTEs, not an exemption.]
 
     ## Check 3: Anti-pattern recurrence in tests
 
-    [Findings with citations, or "CLEAN — no new tests in this PR," or "CLEAN — new tests
-    don't match any flagged anti-pattern."]
+    [Findings numbered `3.1.`, `3.2.`, … with citations, or "CLEAN — no new tests in this
+    PR," or "CLEAN — new tests don't match any flagged anti-pattern."]
 
     ## Check 4: Did this edit blind an existing assertion?
 
-    [Findings, or "CLEAN — this diff changes no return value, message or shape that an
-    assertion reads," or "CLEAN — every assertion whose input changed still goes red under
-    mutation," naming which ones you checked. **Name the mutant you built for what the
-    change bought, and what it reddened**, in either case. When the diff re-plumbs values or
-    moves code into a helper, also state the `HEAD` SHA scored, how the reads were enumerated
-    from the parse, how many were mutated (or cite the earlier completed stage-6 round and
-    SHA), and every survivor. Never omit this section.]
+    [Findings numbered `4.1.`, `4.2.`, …, or "CLEAN — this diff changes no return value,
+    message or shape that an assertion reads," or "CLEAN — every assertion whose input
+    changed still goes red under mutation," naming which ones you checked. **Name the mutant
+    you built for what the change bought, and what it reddened**, in either case. When the
+    diff re-plumbs values or moves code into a helper, also state the `HEAD` SHA scored, how
+    the reads were enumerated from the parse, how many were mutated (or cite the earlier
+    completed stage-6 round and SHA), and every survivor. Never omit this section.]
 
     ## Check 5: Does a rename collide with something already in scope?
 
-    [Findings, or "CLEAN — nothing renamed," or "CLEAN — renamed formals, variables and
-    functions collide with no message, signature or symbol already in scope." Pre-implementation,
-    answer from the plan's `Interfaces and Dependencies`. Never omit this section.]
+    [Findings numbered `5.1.`, `5.2.`, …, or "CLEAN — nothing renamed," or "CLEAN — renamed
+    formals, variables and functions collide with no message, signature or symbol already in
+    scope." Pre-implementation, answer from the plan's `Interfaces and Dependencies`. Never
+    omit this section.]
+
+    ## Outside the five checks
+
+    [Only for a defect that you came across and no check covers: numbered `6.1.`, `6.2.`, …
+    Leave this section out when there is none.]
 
     ## What I did NOT verify
 
