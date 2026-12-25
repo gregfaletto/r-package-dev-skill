@@ -20,10 +20,9 @@ package.
 
 ## Index
 
-A row links to a file when a plan reviewer is handed it, and otherwise names the destination
-in prose — a link there would reach nothing from a clean context. **Every tier is a bullet
-list carrying its number in the text**, because entries are cited by number throughout the
-corpus and an ordered list would renumber itself from whatever its first item is.
+**Every tier is a bullet list carrying its number in the text**, because entries are cited by
+number throughout the corpus and an ordered list would renumber itself from whatever its first
+item is.
 
 **Process discipline**
 
