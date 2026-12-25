@@ -9,8 +9,7 @@
 > and failure modes a plan should pre-empt), **`references/cran-gate.md`** (the gate bars and
 > test discipline, which several acceptance criteria defer to), **`references/git-and-pr.md`**
 > (the NEWS, PR, and public-text conventions), and **`references/object-systems.md`**
-> (per-system dispatch, export, and validator checks — linked from `execplan.md`, since a
-> clean-context subagent cannot follow a relative link), plus any specific concerns you've
+> (per-system dispatch, export, and validator checks), plus any specific concerns you've
 > flagged — spec-alignment uncertainty, upstream API shape questions, S3/S4/R6/S7 dispatch
 > corners, CRAN-NOTE risk.
 >
@@ -157,9 +156,7 @@ plan should pre-empt" section of [../execplan.md](../execplan.md) and these plan
   (avoid bit-identity assertions across platforms); row-order invariants with permutation tests
   for any method binding values back onto user data.
 - **`Suggests:` isolation.** `requireNamespace("...", quietly = TRUE)` guards with graceful
-  degradation in code, tests, and examples; any test verifying missing-`Suggests:` behavior
-  should isolate the package via a private `.libPaths()` rather than only mocking
-  `requireNamespace()`.
+  degradation in code, tests, and examples.
 - **Bug class, consumers, and fixtures.** Fix the bug *class* across sibling functions, not
   just one instance (out-of-scope siblings get filed as issues, not parentheticals); when
   guarding multiple sites, enumerate every downstream consumer of the guarded value; propagate
@@ -219,18 +216,19 @@ header is also how a later reader tells an incomplete pass from a pass that foun
 
     ## 1. Blocking issues
 
-    [Numbered. Each with a precise plan section or file:line citation, empirical trace or
-    command output, and a concrete proposed fix. If empty, write "None."]
+    [Numbered `1.1.`, `1.2.`, … Each with a precise plan section or file:line citation,
+    empirical trace or command output, and a concrete proposed fix. If empty, write "None."]
 
     ## 2. Non-blocking (streamlining / clarity / robustness)
 
-    [Numbered. Never triggers another round; dispositioned in `plan_review_response.md`.
-    If empty, write "None."]
+    [Numbered `2.1.`, `2.2.`, … Never triggers another round; dispositioned in
+    `plan_review_response.md`. If empty, write "None."]
 
     ## 3. Pre-existing
 
-    [Pre-existing defects observed on the unmodified base tree. Never blocks; note current
-    count and whether an open issue tracks it. If empty, write "None."]
+    [Numbered `3.1.`, `3.2.`, … Pre-existing defects observed on the unmodified base tree.
+    Never blocks; note current count and whether an open issue tracks it. If empty, write
+    "None."]
 
     ## 4. Verifications I performed
 
