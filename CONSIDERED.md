@@ -115,3 +115,13 @@ tracker search it ran and any open issue the draft duplicates. Set aside because
 issue drafts to that review, and criterion 14 now has the sweep search before filing.
 
 - 2026-11-26, gregfaletto/r-package-dev-skill#5
+
+## Trimming pre-implementation sentinel wording checks
+
+Downgrade pre-implementation Check 1 internal-comment disagreements and Check 2
+internal-helper `Decision Log` omissions from `BLOCKER` to `WARNING` so the pre-implementation
+drift sentinel blocks less often on wording churn. Set aside after a test: adding the
+internal-helper exception led the sentinel to downgrade an exported method finding as well,
+and the trim saved almost no usage.
+
+- 2026-12-25, gregfaletto/r-package-dev-skill#21
