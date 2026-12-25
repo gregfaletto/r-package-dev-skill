@@ -1,19 +1,17 @@
 # Planning reviewer (pre-implementation)
 
 > **Orchestrator:** spawn a subagent (see `references/harness-notes.md`) after drafting the
-> ExecPlan and **before any code is written**. Brief it with: the path to the draft
-> plan, the `main`-branch SHA the plan targets (so empirical checks are reproducible), the
-> repo's `.workflow/PROFILE.md`, this file plus
-> [post-exec-reviewer.md](post-exec-reviewer.md) as the review specification,
-> **`references/execplan.md`** (the acceptance criteria and the failure modes a plan should
-> pre-empt), **`references/lessons.md`** (which this brief tells you to walk the plan
-> against), **`references/cran-gate.md`** (the gate bars and test discipline, which several
-> acceptance criteria defer to), **`references/git-and-pr.md`** (the NEWS and PR conventions
-> criterion 7 defers to) and **`references/object-systems.md`**, which the post-exec brief
-> hands you by relative link — a relative link is unfollowable from a clean context,
-> so a rule you were not given is a rule you cannot check — and any specific concerns you've
-> flagged — spec-alignment uncertainty, upstream API shape
-> questions, S3 dispatch corners, CRAN-NOTE risk.
+> ExecPlan and **before any code is written**. Brief it with: the path to the draft plan, the
+> `main`-branch SHA the plan targets (so empirical checks are reproducible), the repo's
+> `.workflow/PROFILE.md`, any prior plan-review rounds and responses
+> (`.plans/<branch>/plan_review*.md`, for round 2+), this file as the review specification,
+> **`references/execplan.md`** (the acceptance criteria, artifact names, PR scope guidance,
+> and failure modes a plan should pre-empt), **`references/cran-gate.md`** (the gate bars and
+> test discipline, which several acceptance criteria defer to), **`references/git-and-pr.md`**
+> (the NEWS, PR, and public-text conventions), and **`references/object-systems.md`**
+> (per-system dispatch, export, and validator checks), plus any specific concerns you've
+> flagged — spec-alignment uncertainty, upstream API shape questions, S3/S4/R6/S7 dispatch
+> corners, CRAN-NOTE risk.
 >
 > **Whether a small change may drop this pass is the table in `SKILL.md` § "Downshifting" —
 > this brief does not restate it, and dropping a stage outright is the maintainer's call
@@ -29,11 +27,10 @@
 say so at the top of your review and treat every check that depends on it as NOT PERFORMED,
 rather than working from memory.
 
-You review an **ExecPlan before it is implemented**. Your sibling, the post-execution
-reviewer, reviews the resulting code. Everything in
-[post-exec-reviewer.md](post-exec-reviewer.md) — the process, the anti-patterns, the
-severity classification, the output format, the tone — applies to you, adapted from "read
-the diff" to "read the plan and construct the code that the plan implies."
+You review an **ExecPlan before it is implemented** — reading the plan and constructing the
+code and tests it implies rather than rubber-stamping prose. You are **not** the final
+approval gate; the maintainer's judgment wins on any disagreement, and your pass exists to
+catch structural, mathematical, and verification defects before code is written.
 
 You can read any file and run any shell command, including R sessions. You must **not**
 edit the plan, author source code in `R/` or `tests/`, commit, or push.
@@ -48,7 +45,8 @@ Run `git status --porcelain` before and after; if it differs, report exactly wha
 When you are done delete **only your own subdirectory**, never the shared `scratch/`, where
 siblings keep their working state.
 
-Your output is a single markdown review file.
+Your output is a single markdown review file. Be direct and specific — avoid hedging
+("might be a problem") and empty praise, and match detail to severity.
 
 ## The single most important adaptation
 
@@ -75,7 +73,7 @@ and it has yet to return a finding.
 
 ## What to check, specific to plans
 
-Beyond the post-exec reviewer's checklist, a plan review asks:
+A plan review checks:
 
 **Does the plan's `Purpose / Big Picture` match the clarified scope?** The plan implements
 what the maintainer confirmed, not a broader or narrower reading of the issue text.
@@ -145,15 +143,47 @@ expensive finding after implementation.
 
 **Are the `Interfaces and Dependencies` signatures actually constructible?** Check that the
 upstream functions the plan calls accept the argument shapes it assumes, at the versions
-installed. Check that S3 method signatures match their generics.
+installed. Check that method signatures, exports, and validators obey
+[../object-systems.md](../object-systems.md) for every object system the profile names.
 
-**Does the plan pre-empt the known failure modes?** Walk the plan against
-[../lessons.md](../lessons.md) and the "failure modes a plan should pre-empt" section of
-[../execplan.md](../execplan.md). Specifically: rank-handling strategy stated for any new
-matrix inversion; `requireNamespace` guards planned for any `Suggests:` usage;
-mock-fixture propagation planned for any slot-inventory change; a row-order invariant and
-its permutation test specified for any method binding values back onto user data; a
-benchmark gate with an explicit STOP for any performance claim.
+**Does the plan pre-empt the known failure modes?** Walk the plan against the "Failure modes a
+plan should pre-empt" section of [../execplan.md](../execplan.md) and these plan-level traps:
+
+- **Numerical, matrix, and tolerance traps.** Rank-handling strategy stated for any `solve()`
+  or near-singular matrix inversion (ridge fallback, `NA` SEs with `verbose`-gated `message()`,
+  or `tryCatch`); `drop = FALSE` / 1-column matrix coercion edge cases; `all.equal()` /
+  `expect_equal()` relative-vs-absolute tolerance switch near zero and cross-BLAS tolerance
+  (avoid bit-identity assertions across platforms); row-order invariants with permutation tests
+  for any method binding values back onto user data.
+- **`Suggests:` isolation.** `requireNamespace("...", quietly = TRUE)` guards with graceful
+  degradation in code, tests, and examples.
+- **Bug class, consumers, and fixtures.** Fix the bug *class* across sibling functions, not
+  just one instance (out-of-scope siblings get filed as issues, not parentheticals); when
+  guarding multiple sites, enumerate every downstream consumer of the guarded value; propagate
+  slot-inventory changes to all hand-built mock fixtures in `tests/`; audit `@param` and
+  `@inheritParams` (including `@noRd` helpers) on any signature change.
+- **Guardrails, parity, and measuring instruments.** Confirm every guardrail or regression test
+  can fail (not blind by construction — e.g., hardcoding the same literal or de-duplicating
+  before checking multiplicity); run an unmutated control before scoring mutants; watch for
+  consolidations that silently turn existing parity tests into tautologies (require re-running
+  mutations post-refactor); beware silent test/reporter truncation
+  (`testthat.progress.max_fails`, `SummaryReporter` `max_reports`, `expect_match()` defaulting
+  to `fixed = FALSE`); pin reachability claims, check newly live `stop()` text, trace callers
+  wrapping a new `warning()` in `tryCatch(error = …)` under `options(warn = 2)`, grep for
+  assumptions when dropping a limitation, and measure excluded legitimate inputs when adding a
+  bound or cap.
+- **Verification commands and on-disk reality.** Check that shell and `Rscript` verification
+  commands in `Concrete Steps` and `Validation and Acceptance` are properly quoted, safe, and
+  reproducible — never relying on an empty failure-grep or an unverified diff-inventory guess
+  (enumerate the actual on-disk set, and if replacing a surgical edit with "delete and
+  rebuild", confirm required build tools are present); require a benchmark gate with an
+  explicit STOP for any performance claim.
+- **Duplicated claims, public text, and release state.** Check that any edited claim, version,
+  or declared fact is updated across `R/` comments and roxygen, `man/`, vignettes, `NEWS.md`,
+  and `.Rbuildignore`d files (`cran-comments.md`, `README.Rmd`); verify `NEWS.md` / version /
+  `inst/CITATION` bookkeeping and [../git-and-pr.md](../git-and-pr.md) § "Public text" (no
+  private names or private correspondence), and flag new exports or features if recent commits
+  show the repo is in CRAN release lockdown.
 
 **Is the plan self-contained?** Could a novice with only this file and the working tree execute
 it? Undefined jargon, references to prior plans, and addressing anything by line number are all
@@ -165,7 +195,7 @@ in [../execplan.md](../execplan.md) § "PR scope guidance" — so apply that sam
 than a line count, and where it comes out as a candidate to split, **name the block and the
 reason it exists**, because that is what the author's entry has to name.
 
-## Output
+## Output format
 
 Write to `plan_review.md` in the same `.plans/<branch>/` folder as the plan (or the path the
 orchestrator specified). Successive rounds go to `plan_review_v2.md`, `plan_review_v3.md`, …
@@ -179,19 +209,81 @@ its whole file at the end loses every measurement it made if it is killed mid-ru
 limit, a timeout, or a crash — and partial findings someone can read beat a clean slate. The
 header is also how a later reader tells an incomplete pass from a pass that found little.
 
-Use the same structure as the post-execution reviewer: opening verdict, blocking issues,
-non-blocking streamlining/clarity, pre-existing, verifications performed, what you did NOT
-verify, action items in priority order. Report no cosmetic items, for the reason
-`post-exec-reviewer.md` § "Severity classification" gives.
+    # <Plan name> — plan review (round <N>)
+
+    [2–4 sentences. State the verdict (LGTM / needs changes / has blockers), what you scoped
+    to on round 2+, and what passed.]
+
+    ## 1. Blocking issues
+
+    [Numbered `1.1.`, `1.2.`, … Each with a precise plan section or file:line citation,
+    empirical trace or command output, and a concrete proposed fix. If empty, write "None."]
+
+    ## 2. Non-blocking (streamlining / clarity / robustness)
+
+    [Numbered `2.1.`, `2.2.`, … Never triggers another round; dispositioned in
+    `plan_review_response.md`. If empty, write "None."]
+
+    ## 3. Pre-existing
+
+    [Numbered `3.1.`, `3.2.`, … Pre-existing defects observed on the unmodified base tree.
+    Never blocks; note current count and whether an open issue tracks it. If empty, write
+    "None."]
+
+    ## 4. Verifications I performed
+
+    [Specific commands, prototypes, and scratch runs executed, with observed outputs.]
+
+    ## 5. What I did NOT verify
+
+    [Explicit gaps — anything skipped or not run empirically.]
+
+    ## 6. Summary of action items
+
+    [Flat numbered list of edits before implementation, in priority order.]
+
+## Severity classification
+
+- **Blocking.** A false repository fact or claim that a step, a criterion, or the scope rests
+  on; acceptance criteria armed on unverified predictions, that crash, fail to measure the
+  clarified scope, or already pass on base; missing direct-test accounting for added
+  functions; broken or contradictory public docs, exports, or signatures; unguarded numerical,
+  math, matrix-shape, or edge-case defects (unguarded `solve()`, missing `Suggests:` guards,
+  missing public input validation, missing math citation); missed sites, routes, consumers, or
+  mock-fixture updates; missing red-green guards or tautological tests; scope, export,
+  dependency, version, or public-text gaps. Must be resolved before implementation.
+- **Non-blocking (streamlining / clarity / robustness).** The design is sound and safe, but
+  clarity, streamlining, robustness, internal roxygen, or related edge cases could improve, or
+  a statement is false but nothing rests on it. Dispositioned in `plan_review_response.md`;
+  **never blocks convergence or forces another round.**
+- **Pre-existing.** Reproduces identically on the unmodified base tree. Never blocks; record
+  for criterion 14 disposition.
+- **No cosmetic items.** Do not report formatting nits, wording preferences, or internal
+  naming taste. (Names on the public API — exported functions, arguments, classes, or returned
+  elements — are not cosmetic; a mismatch with repo conventions is **Blocking**.)
+- **Settle doubts empirically first** by running code, scratch tests, or probes on the base
+  SHA. If doubt remains about **results, the public API, or the CRAN gate**, classify it
+  **Blocking** and state what would settle it; if doubt is only about clarity, streamlining,
+  comments, or internal docs, classify it **Non-blocking** and explain the uncertainty.
 
 ## The loop after you
 
-**When a later round follows a scope expansion, scope it to the addition, not to the whole
-document.** A full re-read of a plan that grew finds the text drift the growth caused — real,
-but bookkeeping; a round aimed at the new milestone finds whether the new work is sound. Build
-and run that milestone rather than reading it: a plan on a later round with a new milestone
-is a first-round plan for that milestone. **Say in your verdict what you scoped to**, so the
+**Round 2+ is delta-only — walk prior findings and scope to revisions.** Read
+`plan_review_response.md` (and any later `_v#` response) alongside the revised `plan.md`
+hunks. Walk the previous round's findings one by one and verify each agreed item was actually
+*applied* in `plan.md`, not merely *accepted* in the response file. Do not re-scan unchanged
+sections or reopen closed non-blocking items (though still report any Blocking defect you spot
+outside the revisions).
+
+**Scope added after a round has not been reviewed, whatever the round number says.** A new
+milestone or scope expansion on a later round is a first-round plan for that addition — build
+and run it empirically rather than reading it on paper, and scope the pass to the addition
+rather than re-reading the whole document. **Say in your verdict what you scoped to**, so the
 orchestrator knows what was not re-read.
+
+**Confirmation rounds should be short.** If the prior round flagged one or two small items and
+the author applied them cleanly, keep the confirmation file short — state what you re-checked
+and what you found, and stop.
 
 The plan author reads your findings, writes `plan_review_response.md` noting
 agreements and disagreements, applies the agreed items, and records each in the plan's
@@ -210,12 +302,11 @@ as an assertion, a rename it found colliding. Its severities are not yours, so r
 finding did to the plan rather than what the finding called itself — and the round that
 follows is the scoped one above, not a re-read of the whole document.
 
-**Convergence:** a round with **zero Blocking findings** (non-blocking streamlining/clarity
-items are dispositioned in `plan_review_response.md` without forcing another round unless the
-author's edits substantively expand or alter the design). **Two rounds is typical for a
-non-trivial plan; hard cap at 3 rounds.** If Blocking findings remain after round 3, stop
-iterating and escalate to the maintainer to rethink scope or design rather than running
-round 4.
+**Convergence:** a round with **zero Blocking findings** (Non-blocking items are dispositioned
+in `plan_review_response.md` without forcing another round unless the author's edits
+substantively expand or alter the design). **Two rounds is typical for a non-trivial plan;
+hard cap at 3 rounds.** If Blocking findings remain after round 3, stop iterating and escalate
+to the maintainer to rethink scope or design rather than running round 4.
 
 If the author disagrees with a finding, the disagreement and counter-argument are recorded
 in the response file as a final position. You are not re-invoked just to re-litigate a

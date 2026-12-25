@@ -139,7 +139,8 @@ document instead of the generated `DESCRIPTION`.
         implementer.md                      opt-in delegated implementation
         sentinel.md                         drift checks; its BLOCKED gates the push
         first-round-reviewer.md             stage-6 round-1 parallel review (minimal brief)
-        post-exec-reviewer.md               delta rounds, stage-7 draft review, stage-8 rounds
+        post-exec-reviewer.md               stage-6 delta rounds and stage-8 code rounds
+        draft-reviewer.md                   stage-7 draft review and stage-8 prose/PR rounds
     guides/
       periodic-review.md                    the quarterly codebase sweep — occasional
       litr.md                               only for packages built from a source document
