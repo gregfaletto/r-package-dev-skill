@@ -302,8 +302,9 @@ acceptance criteria from
 from memory — these are the ones this step turns on:
 
 - **Alignment check** — *not* an acceptance criterion; it lives in
-  [post-exec-reviewer.md](references/subagents/post-exec-reviewer.md). Does the PR resolve the
-  *clarified-scope paragraph*, not a related case? Green tests and an unresolved issue can
+  [draft-reviewer.md](references/subagents/draft-reviewer.md) (and
+  [post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)). Does the PR resolve
+  the *clarified-scope paragraph*, not a related case? Green tests and an unresolved issue can
   coexist.
 - **Disposition sweep** (criterion 14). Every item flagged out-of-scope gets **exactly one**
   of: **(a)** file an issue, **(b)** don't defer — do it now or in a *named* upcoming PR,
@@ -328,8 +329,8 @@ only the text under `# Suggested body` to `--body-file`. Then queue and artifact
 closed issues out of the queue doc, merged branches' `.plans/<branch>/` folders removed.
 
 **Before pushing, get the PR draft reviewed.** Every cycle runs a short draft-review pass by a
-fresh post-execution reviewer
-([references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md#stage-7-draft-review))
+fresh draft reviewer
+([references/subagents/draft-reviewer.md](references/subagents/draft-reviewer.md))
 over the PR-description draft: open each cited issue to verify its claim and status, check the
 draft's claims against the branch diff, check
 [§ Public text](references/git-and-pr.md#public-text), and — because round-1 reviewers do not
@@ -344,7 +345,7 @@ code, tests, package metadata (`R/`, `src/`, `tests/`, `NAMESPACE`, `DESCRIPTION
 `check-comment-commit.R` — include that commit range (`<last-reviewed-sha>..HEAD`) in the same
 pass and ask whether any change, or a copy elsewhere of a claim it modifies, crosses the bar
 that
-[its § Severity classification](references/subagents/post-exec-reviewer.md#severity-classification)
+[its § Severity and prose bar](references/subagents/draft-reviewer.md#severity-and-prose-bar)
 sets for that kind of text. Its output is the post-execution review's next `_v#`, answered as
 stage 6 answers a round. If the plan or alignment check finds missing work, review the commits
 that supply it as stage 8 reviews new code: a delta-only post-execution pass
@@ -410,7 +411,9 @@ changes land on nearly every non-trivial PR, and the commits that answer them ar
     roxygen edits in `R/` — with or without regenerated `man/*.Rd` — whose AST and
     `NAMESPACE`/Collate tags are unchanged, so `check-comment-commit.R` reports only
     documented roxygen help text and/or `man/*.Rd`) **or PR-body edits** do not earn a full
-    pass; they get stage 7's short draft review before the push.
+    pass; they get stage 7's short draft review
+    ([references/subagents/draft-reviewer.md](references/subagents/draft-reviewer.md)) before
+    the push.
   When the new commits answer a claim that has now been corrected more than once, the round to
   ask for is [the narrow one stage 6 describes](#6-review-the-implementation), not another
   full pass.
@@ -442,8 +445,8 @@ all — and conflating them is how the gates get skipped. Neither bar is cleared
 below: `ask to drop` marks a request you may make, not permission already granted.
 
 **Either way, record it in the ExecPlan's `Decision Log` with the date** — which stage, which
-of the bars above, and for a drop, the maintainer's yes. The post-execution reviewer checks
-that a thinned or dropped stage was authorized, and it reads the log rather than the chat the
+of the bars above, and for a drop, the maintainer's yes. The draft reviewer checks that a
+thinned or dropped stage was authorized, and it reads the log rather than the chat the
 announcement happened in; without an entry there it cannot tell an authorized drop from a
 stage nobody ran.
 
@@ -509,7 +512,8 @@ issue tracker, not in a process doc.
 | **[references/subagents/implementer.md](references/subagents/implementer.md)** | Opt-in delegated implementation (and the comment rules for stage 4) |
 | **[references/subagents/sentinel.md](references/subagents/sentinel.md)** | Briefing the drift sentinel (both passes) |
 | **[references/subagents/first-round-reviewer.md](references/subagents/first-round-reviewer.md)** | Briefing the parallel round-1 post-execution reviewers (stage 6 round 1) |
-| **[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)** | Briefing the post-execution reviewer for delta rounds 2–3, stage 7 draft reviews, and stage 8 maintainer review rounds |
+| **[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)** | Briefing the post-execution reviewer for stage 6 delta rounds 2–3 and stage 8 code/test/metadata review rounds |
+| **[references/subagents/draft-reviewer.md](references/subagents/draft-reviewer.md)** | Briefing the draft reviewer for stage 7's mandatory draft review and stage 8 prose/PR-body-only review rounds |
 | **[guides/periodic-review.md](guides/periodic-review.md)** | Running the quarterly codebase sweep — occasional, opt-in |
 | **[guides/litr.md](guides/litr.md)** | Only if the package is built from a source document rather than `R/` |
 | **[guides/blas-failures.md](guides/blas-failures.md)** | CRAN reports a failure on an alternative BLAS, or before submitting a package whose tests compare separately computed results |

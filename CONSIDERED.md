@@ -76,6 +76,10 @@ aside because each option gives a subagent less to work from.
   reopened for stage 6 round 1: handing two parallel first-round reviewers only a minimal
   brief without the full skill reference files or `plan.md`, while keeping
   `post-exec-reviewer.md` for delta rounds and stage 7's draft review.
+- 2026-12-25, gregfaletto/r-package-dev-skill#22 — adopted for stage 7's draft review and
+  stage 8's prose/PR-body rounds: a short brief of its own
+  (`references/subagents/draft-reviewer.md`), with `references/git-and-pr.md` as the only
+  reference file.
 
 ## Reading imports from `NAMESPACE`
 
