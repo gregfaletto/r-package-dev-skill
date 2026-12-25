@@ -651,23 +651,24 @@ stops a half-written round from being read as a complete one.
 
     ## 1. Blocking issues
 
-    [Issues that prevent merge, numbered. Each with a precise file:line citation, a
-    verbatim error message or trace, and a concrete proposed fix as a code block.
+    [Issues that prevent merge, numbered `1.1.`, `1.2.`, … Each with a precise file:line
+    citation, a verbatim error message or trace, and a concrete proposed fix as a code block.
     For a claim, the fix is its deletion, or what is wrong with it where it has to stay.
     If empty, write "None." and move on.]
 
     ## 2. Non-blocking (streamlining / clarity)
 
-    [Not blockers and never force another review round: streamlining opportunities,
-    clarity improvements, orphan `@noRd` `@param`s, missing internal roxygen, related edge
-    cases. Apply if cheap alongside a Blocking fix; otherwise disposition via (a)/(b)/(c).
-    If empty, write "None." and move on.]
+    [Numbered `2.1.`, `2.2.`, … Not blockers and never force another review round:
+    streamlining opportunities, clarity improvements, orphan `@noRd` `@param`s, missing
+    internal roxygen, related edge cases. Apply if cheap alongside a Blocking fix; otherwise
+    disposition via (a)/(b)/(c). If empty, write "None." and move on.]
 
     ## 3. Pre-existing
 
-    [Pre-existing defects observed on unmodified files. Never block; route directly to
-    criterion 14(a) so old bugs are not blamed on this PR. Quote current count and say
-    whether an open issue already tracks each one. If empty, write "None." and move on.]
+    [Numbered `3.1.`, `3.2.`, … Pre-existing defects observed on unmodified files. Never
+    block; route directly to criterion 14(a) so old bugs are not blamed on this PR. Quote
+    current count and say whether an open issue already tracks each one. If empty, write
+    "None." and move on.]
 
     ## 4. Verifications I performed
 
