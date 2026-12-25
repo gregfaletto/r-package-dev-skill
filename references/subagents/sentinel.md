@@ -483,6 +483,11 @@ reads as a finished gate.
     scope." Pre-implementation, answer from the plan's `Interfaces and Dependencies`. Never
     omit this section.]
 
+    ## Outside the five checks
+
+    [Only for a defect that you came across and no check covers: numbered `6.1.`, `6.2.`, …
+    Leave this section out when there is none.]
+
     ## What I did NOT verify
 
     [Anything outside the checks above — that is the post-execution reviewer's territory.]
