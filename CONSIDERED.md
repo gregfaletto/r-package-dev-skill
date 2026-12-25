@@ -76,6 +76,10 @@ aside because each option gives a subagent less to work from.
   reopened for stage 6 round 1: handing two parallel first-round reviewers only a minimal
   brief without the full skill reference files or `plan.md`, while keeping
   `post-exec-reviewer.md` for delta rounds and stage 7's draft review.
+- 2026-12-25, gregfaletto/r-package-dev-skill#22 — adopted for stage 3's plan review:
+  decoupled `references/subagents/plan-reviewer.md` from `post-exec-reviewer.md` and
+  `lessons.md`, preloading only `execplan.md`, `cran-gate.md`, `git-and-pr.md`, and
+  `object-systems.md`.
 
 ## Reading imports from `NAMESPACE`
 
