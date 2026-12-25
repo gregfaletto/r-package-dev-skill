@@ -7,10 +7,10 @@
 > name, default branch and `git diff` command, `HEAD` commit SHA, `.workflow/PROFILE.md`, the
 > ExecPlan (`.plans/<branch>/plan.md`), prior-stage artifacts in `.plans/<branch>/`
 > (`plan_review*.md`, `sentinel_pre*.md`, `post_execution_review*.md`, `sentinel_post*.md`),
-> the PR-description draft (`.plans/<branch>/<branch>_pr_description.md`), any optional
-> `<last-reviewed-sha>..HEAD` late-commit range (commits after the last review pass touching
-> code, tests, package metadata, or user-facing docs, excluding `.R` comment-fix commits
-> verified with `check-comment-commit.R`), the output path (next unused
+> the PR-description draft (`.plans/<branch>/<branch>_pr_description.md`, or the open PR in
+> stage 8), any optional `<last-reviewed-sha>..HEAD` late-commit range (commits after the last
+> review pass touching code, tests, package metadata, or user-facing docs, excluding `.R`
+> comment-fix commits verified with `check-comment-commit.R`), the output path (next unused
 > `.plans/<branch>/post_execution_review_v#.md`), and its scratch folder
 > (`.plans/<branch>/scratch/draft-reviewer/`).
 >
@@ -46,10 +46,11 @@ changed, explain why in `## 4.`.
 
 ## What to check
 
-1. **PR-description draft.** Open every cited issue (`gh issue view <n>`) to verify its claim
-   and status. Check every claim in the PR-description draft against `git diff origin/main`.
-   Check `references/git-and-pr.md` § "Public text" (no private person named or private
-   correspondence quoted; address the maintainer as "you").
+1. **PR-description draft (or open PR in stage 8).** Open every cited issue (`gh issue view
+   <n>`) to verify its claim and status. Check every claim in the PR-description draft (or
+   open PR body) against `git diff origin/main`. Check `references/git-and-pr.md` § "Public
+   text" (no private person named or private correspondence quoted; address the maintainer as
+   "you").
 2. **Plan-vs-code correspondence and issue alignment.** Stage 6 round-1 reviewers do not read
    `plan.md` or the issue, so this pass checks the finished diff against both:
    - Read `plan.md`'s `Purpose / Big Picture`, `Interfaces and Dependencies`, `Decision Log`,
@@ -81,11 +82,11 @@ changed, explain why in `## 4.`.
      `sentinel_pre.md` / `sentinel_pre_response.md` (and any `_v#` pairs),
      `post_execution_review_a.md` / `post_execution_review_a_response.md`,
      `post_execution_review_b.md` / `post_execution_review_b_response.md` (plus any `_v#`
-     pairs), and `sentinel_post.md` / `sentinel_post_response.md` exist — or a dated
-     `Decision Log` entry authorizes any thinned or dropped stage (**Blocking** if missing
-     without that entry). Verify no entry in `Questions for the Maintainer` remains `OPEN`
-     (**Blocking**); `Unanswered — proceeded on X` is legitimate if concrete and any diff
-     reliance on it is surfaced.
+     pairs), and `sentinel_post.md` / `sentinel_post_response.md` (and any `_v#` pairs) exist
+     — or a dated `Decision Log` entry authorizes any thinned or dropped stage (**Blocking**
+     if missing without that entry). Verify no entry in `Questions for the Maintainer`
+     remains `OPEN` (**Blocking**); `Unanswered — proceeded on X` is legitimate if concrete
+     and any diff reliance on it is surfaced.
 3. **Late commits (`<last-reviewed-sha>..HEAD`).** If your brief includes a
    `<last-reviewed-sha>..HEAD` range, review those commits — and any other copies elsewhere in
    the repo of a claim they modify — for **Blocking** regressions or false prose/doc claims
