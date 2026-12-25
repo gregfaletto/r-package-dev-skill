@@ -76,6 +76,9 @@ aside because each option gives a subagent less to work from.
   reopened for stage 6 round 1: handing two parallel first-round reviewers only a minimal
   brief without the full skill reference files or `plan.md`, while keeping
   `post-exec-reviewer.md` for delta rounds and stage 7's draft review.
+- 2026-12-25, gregfaletto/r-package-dev-skill#22 — a short brief for the sentinel's pass over
+  the finished change, without the plan, the profile or the reference files. Set aside after a
+  test: it found about as much but saved too little.
 
 ## Reading imports from `NAMESPACE`
 
