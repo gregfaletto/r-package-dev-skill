@@ -4,11 +4,10 @@
 > (two parallel independent reviewers), not this file. Spawn a subagent from **this** brief
 > (see `references/harness-notes.md`) for: stage 6 delta rounds 2–3 (when round-1 fixes
 > touched package code, existing assertions, or package metadata, or resolved a non-comment,
-> non-doc Blocking finding — or to verify a disputed round-1 code finding), stage 7's
-> mandatory short draft review before every push (covering the PR-description draft,
-> plan-vs-code correspondence, and any late commits since the last review pass), and stage 8's
-> maintainer-review rounds (delta-only code/test/metadata pass or short draft review); say
-> which you are spawning.
+> non-doc Blocking finding), stage 7's mandatory short draft review before every push (covering
+> the PR-description draft, plan-vs-code correspondence, issue alignment, and any late commits
+> since the last review pass), and stage 8's maintainer-review rounds (delta-only
+> code/test/metadata pass or short draft review); say which you are spawning.
 > Brief it with: the branch name, the SHA of the implementation commit (so empirical
 > checks are reproducible), `<prior-sha>` for delta rounds, the PR-description draft path
 > (`.plans/<branch>/<branch>_pr_description.md`) plus any `<last-reviewed-sha>..HEAD` range
@@ -913,17 +912,21 @@ Write your findings to the next `post_execution_review_v#.md` covering these che
    status, check every claim in the draft against the branch diff (`git diff origin/main`),
    and check `git-and-pr.md` § "Public text" (no private person named or private
    correspondence quoted).
-2. **Plan-vs-code correspondence.** Stage 6 round 1's parallel reviewers do not read
-   `plan.md`, so this pass owns checking the finished diff against the plan:
-   - Read `plan.md`'s `Purpose / Big Picture`, `Interfaces and Dependencies`, and
-     `Decision Log`, and compare them against `git diff origin/main`.
+2. **Plan-vs-code correspondence and issue alignment.** Stage 6 round 1's parallel reviewers
+   do not read `plan.md` or the issue, so this pass owns checking the finished diff against
+   both:
+   - Read `plan.md`'s `Purpose / Big Picture`, `Interfaces and Dependencies`, `Decision Log`,
+     and `Surprises & Discoveries`, and compare them against `git diff origin/main`.
+   - Apply § "Issue alignment check" (run the issue's or plan's reproduction/example, verify
+     the tests assert the agreed behavior, and check scope alignment).
    - Verify the finished change delivers what `Purpose / Big Picture` promised. Any
-     intentional gap must be recorded in the `Decision Log` (and stated in the PR draft); an
-     unrecorded gap is a **Blocking** finding.
-   - Verify the diff introduces no unmentioned exports (`NAMESPACE`), public arguments, or
-     dependencies (`DESCRIPTION` `Imports:` / `Suggests:`) that are absent from `plan.md` and
-     the `Decision Log`. An unmentioned export, public argument, or dependency is a
+     intentional gap or deviation must be recorded in the `Decision Log` or
+     `Surprises & Discoveries` (and stated in the PR draft); an unrecorded gap is a
      **Blocking** finding.
+   - Verify the diff introduces no unmentioned exports (`NAMESPACE`), public arguments, or
+     dependencies (`DESCRIPTION` `Imports:` / `Suggests:`) that are absent from `plan.md`,
+     `Decision Log`, and `Surprises & Discoveries`. An unmentioned export, public argument, or
+     dependency is a **Blocking** finding.
    - Verify the earlier-stage artifacts named in `execplan.md` § "Artifact names" are present
      (including `post_execution_review_a.md`, `post_execution_review_b.md`, their responses,
      and `sentinel_post.md` / `sentinel_post_response.md`), that any thinned or dropped stage

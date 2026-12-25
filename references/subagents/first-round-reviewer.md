@@ -10,9 +10,16 @@
 > `.plans/<branch>/post_execution_review_b.md`), and each reviewer's own scratch folder
 > (`.plans/<branch>/scratch/first-round-a/` and `.plans/<branch>/scratch/first-round-b/`).
 >
-> **Hand over nothing else:** no other file of this skill, no ExecPlan (`plan.md`), no profile
-> (`.workflow/PROFILE.md`), no summary of the change, and nothing the other reviewer found.
-> Artifact and scratch names are defined in `references/execplan.md` § "Artifact names".
+> **On a generated package (`.workflow/PROFILE.md` § 2):** give the `git diff` command with
+> the generated package and site excluded, as the top of
+> `references/subagents/post-exec-reviewer.md` shows. Add one paragraph that names the source
+> document and the generated trees, and says that the tests run on the generated package and
+> that builds belong in a scratch copy.
+>
+> **Beyond that, hand over nothing else:** no other file of this skill, no ExecPlan
+> (`plan.md`), no profile (`.workflow/PROFILE.md`), no summary of the change, and nothing the
+> other reviewer found. Artifact and scratch names are defined in `references/execplan.md`
+> § "Artifact names".
 >
 > **Later rounds use `references/subagents/post-exec-reviewer.md`.** Every later review in the
 > cycle — delta rounds 2–3, stage 7's draft review, and stage 8's maintainer-review rounds —

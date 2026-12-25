@@ -231,19 +231,17 @@ omits a severity rubric, review and answer **every** finding from both round-1 f
 (`post_execution_review_a.md` and `post_execution_review_b.md`), regardless of whether the
 reviewer put it under `## 1. Blocking` or `## 2. Non-blocking` — writing one response file
 per findings file and checking each with `scripts/check-response.R`. Before you act on a
-finding, check it against the code or text it names. Fix every real problem, and answer a
-wrong finding with the reason it is wrong. If any fix changes package code, existing
-assertions, or package metadata — or resolves a Blocking finding other than a comment- or
-doc-only edit — spawn round 2 using `references/subagents/post-exec-reviewer.md` (strictly
-delta-only). Review-fix commits touching only comments or docs follow the comment-fix rule
-below (`check-comment-commit.R`) or stage 7's draft review without forcing a round-2 code
-pass, even if the reviewer placed the item under `## 1. Blocking`. If you dispute a round-1
-`## 1. Blocking` finding (for example a false positive, a pre-existing issue, or a convention
-misunderstanding because round-1 reviewers do not hold `plan.md` or `.workflow/PROFILE.md`),
-record your reasoned rebuttal in the response file; if the disputed claim concerns package
-code or behavior rather than a clearly inapplicable convention or demonstrably false reading,
-verify it with a delta round (or the targeted suspicion round below) or escalate it to the
-maintainer rather than silently dismissing a live code disagreement.
+finding, check it against the code or text it names. Fix every real problem this branch
+introduced, and give an older one criterion 14's disposition. Answer a wrong finding with the
+reason it is wrong. If any fix changes package code, existing assertions, or package metadata
+— or resolves a Blocking finding other than a comment- or doc-only edit — spawn round 2 using
+`references/subagents/post-exec-reviewer.md` (strictly delta-only). Review-fix commits
+touching only comments or docs follow the comment-fix rule below (`check-comment-commit.R`) or
+stage 7's draft review without forcing a round-2 code pass, even if the reviewer placed the
+item under `## 1. Blocking`. If you dispute a finding, under either heading, say why in the
+response file. If it is about what the package's code does, show the command and output that
+prove it wrong. If you can't, put the question to the targeted suspicion round below, or to
+the maintainer.
 
 **Cap automated post-execution review at 3 rounds per review phase.** The two parallel round-1
 reviews count together as round 1, so a post-fix delta pass via `post-exec-reviewer.md` is
@@ -335,21 +333,25 @@ fresh post-execution reviewer
 over the PR-description draft: open each cited issue to verify its claim and status, check the
 draft's claims against the branch diff, check
 [§ Public text](references/git-and-pr.md#public-text), and — because round-1 reviewers do not
-read `plan.md` — check **plan-vs-code correspondence**: verify that the finished change
-delivers what `plan.md`'s `Purpose / Big Picture` promised (with any intentional gap recorded
-in the `Decision Log`) and introduces no unmentioned exports, arguments, or dependencies. If
-any commit also landed after the last review pass touching code, tests, package metadata
-(`R/`, `src/`, `tests/`, `NAMESPACE`, `DESCRIPTION`, or the `.Rmd` source of a generated
-package), or user-facing docs (`NEWS.md`, `vignettes/`, `man/*.Rd`) — excluding review-round
-`.R` comment-fix commits verified with `check-comment-commit.R` — include that commit range
-(`<last-reviewed-sha>..HEAD`) in the same pass and ask whether any change, or a copy elsewhere
-of a claim it modifies, crosses the bar that
+read `plan.md` or the issue — check **plan-vs-code correspondence and issue alignment**:
+verify that the finished change resolves the clarified-scope paragraph and delivers what
+`plan.md`'s `Purpose / Big Picture` promised (with any intentional gap or deviation recorded
+in the `Decision Log` or `Surprises & Discoveries`) and introduces no unmentioned exports,
+arguments, or dependencies. If any commit also landed after the last review pass touching
+code, tests, package metadata (`R/`, `src/`, `tests/`, `NAMESPACE`, `DESCRIPTION`, or the
+`.Rmd` source of a generated package), or user-facing docs (`NEWS.md`, `vignettes/`,
+`man/*.Rd`) — excluding review-round `.R` comment-fix commits verified with
+`check-comment-commit.R` — include that commit range (`<last-reviewed-sha>..HEAD`) in the same
+pass and ask whether any change, or a copy elsewhere of a claim it modifies, crosses the bar
+that
 [its § Severity classification](references/subagents/post-exec-reviewer.md#severity-classification)
 sets for that kind of text. Its output is the post-execution review's next `_v#`, answered as
-stage 6 answers a round. A fix for a Blocking finding, or any change to package code or to an
-existing assertion, gets one more draft review before the push, and only one. If that one
-finds more code problems, escalate the Blocking ones to the maintainer and file or drop the
-rest. A test added for a Non-blocking item gets none, and neither does a fix to text.
+stage 6 answers a round. If the plan or alignment check prompts new code supplying missing
+work, send that commit back through stage 6. Otherwise, a fix for a Blocking finding, or any
+change to package code or to an existing assertion, gets one more draft review before the
+push, and only one. If that one finds more code problems, escalate the Blocking ones to the
+maintainer and file or drop the rest. A test added for a Non-blocking item gets none, and
+neither does a fix to text.
 
 Then push and open the PR targeting `main`.
 
