@@ -394,10 +394,10 @@ informational (neither a BLOCKER nor a WARNING, and does not force `NEEDS_CHANGE
 signature, or a symbol already in scope**. The message case hides best, so it is spelled out
 below; a rename that shadows an existing binding, or makes two signatures interchangeable, is
 the same class and is reported here too.
-`stopifnot()` and `match.arg()` deparse their arguments into the message, so renaming a formal
-silently rewrites every condition the function raises. If that lands on a string another
-function already emits, a test distinguishing the two frames by message stops distinguishing
-anything — **it still passes**, and the loss is in a file the rename never touched.
+`stopifnot()` deparses its unnamed arguments into the message, so renaming a formal silently
+rewrites that message. If that lands on a string another function already emits, a test
+distinguishing the two frames by message stops distinguishing anything — **it still passes**,
+and the loss is in a file the rename never touched.
 
 **How to detect.** Diff the message strings a renamed function can emit, before and after,
 against the rest of the package. For a symbol rename, `grep` the new name across the package and
