@@ -87,6 +87,11 @@ aside because each option gives a subagent less to work from.
 - 2026-12-25, gregfaletto/r-package-dev-skill#22 — a short brief for the sentinel's pass over
   the finished change, without the plan, the profile or the reference files. Set aside after a
   test: it found about as much but saved too little.
+- 2026-12-26, gregfaletto/r-package-dev-skill#22 — folding the sentinel's pass over the
+  finished change into one of the two first-round reviewers (option A). Set aside after a test:
+  the two found fewer of the serious faults than today's three. Skipping the pass when no
+  package code changes was set aside too, because it found faults there that both reviewers had
+  missed. Option B is untested.
 
 ## Reading imports from `NAMESPACE`
 
