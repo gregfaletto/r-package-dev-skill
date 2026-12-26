@@ -138,11 +138,11 @@ that path and pass it on.
 before working around it, and delete the entry once it is fixed.*
 
 **Some versions of Claude Code tell the model *"Do not call the AgentTool unless the user
-requested it."*** It is not a user setting, there is no local opt-out, and it is not announced —
-the visible symptom is an agent that asks for permission first, or one that reports it "carries
-a standing instruction not to spawn subagents" and does every stage inline, which silently turns
-every subagent check into self-review. (Observed with Opus 5 on 2.1.220 and 2.1.234, with
-Opus 5.6 on 2.1.234, and with Opus 5.5 in September 2026;
+requested it."*** It is not a user setting, there is no local opt-out, and it is not announced
+— the visible symptom is an agent that asks for permission first, or one that reports it
+"carries a standing instruction not to spawn subagents" and does every stage inline, which
+silently turns every subagent check into self-review. (Observed with Opus 5 on 2.1.220 and
+2.1.234, with Opus 5.6 on 2.1.234, and with Opus 5.5 in September 2026;
 [claude-code#80988](https://github.com/anthropics/claude-code/issues/80988),
 [#82371](https://github.com/anthropics/claude-code/issues/82371). In December 2026, 2.1.355 did
 not send it to Opus 5.5 or Opus 5.6, and what it told Opus 5 lets a skill ask for subagents, as
@@ -151,9 +151,9 @@ this one does.)
 `SKILL.md` makes the request that this instruction asks for. If an agent still holds back, have
 the user update Claude Code, or add the request where the agent will read it:
 
-- **In the repo's entry point** (`AGENTS.md` / `CLAUDE.md`), as a standing request. Copy the
-  one in `scripts/delegation-standing-request.sh`, whose wording works, instead of writing your
-  own.
+- **In the repo's entry point** (`AGENTS.md` / `CLAUDE.md`), as a standing request. Copy only
+  the `additionalContext` text from `scripts/delegation-standing-request.sh`, whose wording
+  works, instead of writing your own.
 - **Optionally, a `UserPromptSubmit` hook** emitting the same text. Hook output arrives as
   user-side context on every turn, which is a stronger match for *unless the user requested it*
   than a file the agent may or may not re-read. Costs ~150 tokens per turn. A working script

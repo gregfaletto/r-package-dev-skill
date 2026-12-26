@@ -58,8 +58,8 @@ commit — and nothing to restore either: the file lives on one machine, and no 
 collaborator, and no new checkout gets it.
 
 **Add a standing request for subagents only if your agent holds them back.** Some versions of
-Claude Code tell the model to start none unless the user asks: in December 2026, 2.1.234 did and
-2.1.355 didn't.
+Claude Code tell the model to start none unless the user asks: in December 2026, 2.1.234 did
+and 2.1.355 didn't.
 [harness-notes.md](harness-notes.md#known-harness-bugs--dated-verify-before-acting) says how to
 tell, and which wording works.
 

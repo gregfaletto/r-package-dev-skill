@@ -101,9 +101,9 @@ Each stage has a reference below. The *depth* of each scales with the change (se
 and the rule that matters most, which is its § "Absolute paths, always". A brief that a
 subagent cannot resolve is a common failure mode.
 
-**Using this skill is the user's request for the cycle's subagents, so start them without asking
-first.** If something stops you from starting one, tell the user instead of doing its review
-yourself.
+**Using this skill is the user's request for the cycle's subagents, so start them without
+asking first.** If something stops you from starting one, tell the user instead of doing its
+review yourself.
 
 **Don't edit an artifact a pass is currently reading.** At stage 6 the passes run at once; at
 stage 3 they run one after the other over the same plan. Either way — and whenever a finding
