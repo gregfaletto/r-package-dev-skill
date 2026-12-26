@@ -221,11 +221,12 @@ to `check`, because a plain check can rewrite every man-page header and corrupt 
 
 ## 7. Repo layout at a glance
 
-- **`R/`** — one file per logical unit. *(Name the important groupings: entry points,
-  numerical cores, shared machinery, class/method files, simulation helpers.)*
-- **`tests/`** — framework and layout. *(testthat is assumed by the skill; if this repo uses
-  tinytest, RUnit, or bare scripts, say so and give the run command.)*
-- **`vignettes/`**, **`man/`** (generated — never hand-edit), **`inst/WORDLIST`**.
+*(Only what a folder listing doesn't show.)*
+
+- **`R/`** — *(the files that hold the shared helpers, and where new functions, numerical
+  cores, methods, and helpers go. Reviewers check a change against both.)*
+- **`tests/`** — *(how test files are named. testthat is assumed by the skill; if this repo
+  uses tinytest, RUnit, or bare scripts, say so and give the run command.)*
 - *(Anything unusual: a generated tree, a build script, compiled `src/`, `renv`.)*
 
 ## 8. Public API
