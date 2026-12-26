@@ -80,9 +80,7 @@ Done. Next:
      caused several of this workflow's serious failures.
   2. Confirm the filled profile with the maintainer before relying on it.
   3. Add an AGENTS.md / CLAUDE.md at the repo root pointing at the r-package-dev
-     skill and at .workflow/PROFILE.md, and carrying the delegation standing
-     request -- see adoption.md, step 2. Not optional: without it every subagent
-     check in the skill can silently become self-review.
+     skill and at .workflow/PROFILE.md -- see adoption.md, step 2.
 
 A global gitignore keeps these directories out of every repo by accident
 (bootstrapped repos still allow root .claude/settings.json via !/.claude/).
