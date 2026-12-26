@@ -130,3 +130,11 @@ internal-helper exception led the sentinel to downgrade an exported method findi
 and the trim saved almost no usage.
 
 - 2026-12-25, gregfaletto/r-package-dev-skill#21
+
+## No response file after a clean sentinel pass
+
+Drop the short response file when the sentinel's verdict is `CLEAN`. Set aside because it would
+only save one short file now and then, while ten places in the skill would have to name the
+exception.
+
+- 2026-12-26, gregfaletto/r-package-dev-skill#22

@@ -72,8 +72,6 @@ working around it.
 
 ## The standard cycle
 
-**Copy this checklist into your response and tick each stage off as you finish it.**
-
 ```
 - [ ] 1. clarify scope with the maintainer
 - [ ] 2. create the feature branch, then the ExecPlan in .plans/<branch>/
