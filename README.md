@@ -31,9 +31,6 @@ Check these before you start:
   [`styler`](https://styler.r-lib.org/), or `none`.
 - **[`gh`](https://cli.github.com/), authenticated, against a GitHub remote.** PR creation, CI
   status, and the disposition sweep's "file an issue" path all shell out to `gh`.
-- **Optional: a `UserPromptSubmit` hook.** It works around a Claude Code bug that silently
-  suppresses subagents. The cost is hand-editing `~/.claude/settings.json` and running a script
-  on every prompt in every repo (see [`harness-notes.md`](references/harness-notes.md)).
 
 If you're installing somewhere other than Claude Code, set `AGENT_SKILLS_DIR` (by default
 `~/.claude/skills`) to wherever your harness looks for skills.

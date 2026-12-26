@@ -43,7 +43,7 @@ output file. That works. It is slower, and it puts the burden on you rather than
 orchestrator, which is exactly the kind of friction that leads to skipped steps — so if your
 harness has subagents, use them.
 
-**A harness bug currently defeats this requirement silently.** See
+**Some versions of Claude Code hold subagents back.** See
 [Known harness bugs](#known-harness-bugs--dated-verify-before-acting) — quarantined there
 because it will stop being true.
 
@@ -137,31 +137,29 @@ that path and pass it on.
 *Vendor bugs, recorded because they defeat this workflow silently. Each is dated; re-check
 before working around it, and delete the entry once it is fixed.*
 
-**Claude Code on Opus 5 and Opus 5.5** injects a model-gated system-prompt section reading *"Do
-not call the AgentTool unless the user requested it."* It is not a user setting, there is no
-local opt-out, and it is not announced — the visible symptom is an agent that reports it
-"carries a standing instruction not to spawn subagents," then does every stage inline. Every
-subagent check in this skill silently becomes self-review. (Observed on 2.1.220 with Opus 5,
-and with Opus 5.5 in September 2026;
+**Some versions of Claude Code tell the model *"Do not call the AgentTool unless the user
+requested it."*** It is not a user setting, there is no local opt-out, and it is not announced —
+the visible symptom is an agent that asks for permission first, or one that reports it "carries
+a standing instruction not to spawn subagents" and does every stage inline, which silently turns
+every subagent check into self-review. (Observed with Opus 5 on 2.1.220 and 2.1.234, with
+Opus 5.6 on 2.1.234, and with Opus 5.5 in September 2026;
 [claude-code#80988](https://github.com/anthropics/claude-code/issues/80988),
-[#82371](https://github.com/anthropics/claude-code/issues/82371). Check whether it still
-applies before working around it.)
+[#82371](https://github.com/anthropics/claude-code/issues/82371). In December 2026, 2.1.355 did
+not send it to Opus 5.5 or Opus 5.6, and what it told Opus 5 lets a skill ask for subagents, as
+this one does.)
 
-The instruction has its own escape clause — *unless the user requested it* — so the fix is to
-make the request, in the user's voice, where the agent will read it:
+`SKILL.md` makes the request that this instruction asks for. If an agent still holds back, have
+the user update Claude Code, or add the request where the agent will read it:
 
-- **In the repo's entry point** (`AGENTS.md` / `CLAUDE.md`), as a standing request that
-  **names the occasions**: the plan review, both sentinel passes, the post-execution review.
-  Phrasing matters more than it should. A policy-shaped rule
-  ("delegate multi-file work") is read as advice and loses to the system prompt; a request
-  that enumerates when to spawn survives. Add "if you decide not to delegate here, say so and
-  say why" — it converts a silent failure into a visible one.
+- **In the repo's entry point** (`AGENTS.md` / `CLAUDE.md`), as a standing request. Copy the
+  one in `scripts/delegation-standing-request.sh`, whose wording works, instead of writing your
+  own.
 - **Optionally, a `UserPromptSubmit` hook** emitting the same text. Hook output arrives as
-  user-side context on every turn, which is a stronger match for the escape clause than a file
-  the agent may or may not re-read. Costs ~150 tokens per turn. A working script lives at
-  `scripts/delegation-standing-request.sh`; copy it to `~/.claude/hooks/`, `chmod +x` it, and
-  add this to `~/.claude/settings.json`, merging into whatever that file already contains
-  rather than replacing it:
+  user-side context on every turn, which is a stronger match for *unless the user requested it*
+  than a file the agent may or may not re-read. Costs ~150 tokens per turn. A working script
+  lives at `scripts/delegation-standing-request.sh`; copy it to `~/.claude/hooks/`, `chmod +x`
+  it, and add this to `~/.claude/settings.json`, merging into whatever that file already
+  contains rather than replacing it:
 
       "hooks": {
         "UserPromptSubmit": [

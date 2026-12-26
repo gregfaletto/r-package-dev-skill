@@ -1,7 +1,7 @@
 #!/bin/sh
 # Standing user request that the Agent tool be used.
 #
-# Why this exists: on Opus 5 and Opus 5.5, Claude Code injects a model-gated
+# Why this exists: some versions of Claude Code inject a
 # system-prompt section reading "Do not call the AgentTool unless the user
 # requested it". It is not user-configured, has no local opt-out, and reads to
 # the model as if it carried the user's authority -- so it silently suppresses

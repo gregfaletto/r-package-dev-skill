@@ -3,7 +3,7 @@
 ## Contents
 
 - [1. Scaffold](#1-scaffold)
-- [2. Add the delegation standing request](#2-add-the-delegation-standing-request)
+- [2. Add the entry file](#2-add-the-entry-file)
 - [3. Derive every field. Do not infer any of them.](#3-derive-every-field-do-not-infer-any-of-them)
 - [4. Mark what you could not derive](#4-mark-what-you-could-not-derive)
 - [5. Confirm the filled profile with the maintainer](#5-confirm-the-filled-profile-with-the-maintainer)
@@ -44,31 +44,24 @@ from a source document passes the guard, has no root `DESCRIPTION`, and gets the
 lines only. Land whichever it wrote yourself in a small commit before starting feature work —
 the agent is forbidden from committing to the default branch.
 
-## 2. Add the delegation standing request
+## 2. Add the entry file
 
-A harness bug can silently turn every subagent check in this workflow into self-review — plan
-review, both sentinel passes, and post-execution review all run inline in the orchestrator's
-own context, which agrees with itself. The symptom is an agent that reports a standing
-instruction not to spawn subagents and then does every stage itself.
-
-The repair lives in the repo rather than in the skill: a standing request in the repo's
-`AGENTS.md` or `CLAUDE.md`. **Its exact phrasing is what makes it work or not**, so take it
-from [harness-notes.md](harness-notes.md#known-harness-bugs--dated-verify-before-acting),
-which owns the mechanism, the dates, the wording that survives, and an optional
-`UserPromptSubmit` hook that delivers the same text on every turn.
-
-**Do not re-invent the wording.** `scripts/delegation-standing-request.sh` already carries a
-phrasing that works — lift the request text out of it and adapt it to the entry point. Every
-repo running this skill has one, so a repo without one is running a different workflow than
-this document describes.
+Add an `AGENTS.md` or `CLAUDE.md` at the repo root that points at this skill and at
+`.workflow/PROFILE.md`.
 
 **Whether that file is tracked is the repo's choice, so check the `.gitignore` rather than
 assume.** Tracked is the default, and then it goes into the same small commit as step 1's
 ignore lines — the agent may not put it on the default branch itself. Both repos this skill was
 distilled from chose the other model instead, ignoring `AGENTS.md` in one and `/CLAUDE.md` in
 the other, because the file points at the gitignored `.workflow/`. Then there is nothing to
-commit — and nothing to restore either: the standing request lives on one machine, and no
-clone, no collaborator, and no new checkout gets it.
+commit — and nothing to restore either: the file lives on one machine, and no clone, no
+collaborator, and no new checkout gets it.
+
+**Add a standing request for subagents only if your agent holds them back.** Some versions of
+Claude Code tell the model to start none unless the user asks: in December 2026, 2.1.234 did and
+2.1.355 didn't.
+[harness-notes.md](harness-notes.md#known-harness-bugs--dated-verify-before-acting) says how to
+tell, and which wording works.
 
 ## 3. Derive every field. Do not infer any of them.
 
