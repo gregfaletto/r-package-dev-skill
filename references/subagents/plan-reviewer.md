@@ -247,15 +247,18 @@ header is also how a later reader tells an incomplete pass from a pass that foun
 - **Blocking.** A false repository fact or claim that a step, a criterion, or the scope rests
   on; acceptance criteria armed on unverified predictions, that crash, fail to measure the
   clarified scope, or already pass on base; missing direct-test accounting for added
-  functions; broken or contradictory public docs, exports, or signatures; unguarded numerical,
-  math, matrix-shape, or edge-case defects (unguarded `solve()`, missing `Suggests:` guards,
-  missing public input validation, missing math citation); missed sites, routes, consumers, or
+  functions; broken or contradictory exports or signatures; unguarded numerical, math,
+  matrix-shape, or edge-case defects (unguarded `solve()`, missing `Suggests:` guards, missing
+  public input validation, missing math citation); missed code sites, routes, consumers, or
   mock-fixture updates; missing red-green guards or tautological tests; scope, export,
-  dependency, version, or public-text gaps. Must be resolved before implementation.
+  dependency, or version gaps. Must be resolved before implementation.
 - **Non-blocking (streamlining / clarity / robustness).** The design is sound and safe, but
   clarity, streamlining, robustness, internal roxygen, or related edge cases could improve, or
-  a statement is false but nothing rests on it. Dispositioned in `plan_review_response.md`;
-  **never blocks convergence or forces another round.**
+  a statement is false but nothing rests on it. **A help page, `NEWS.md`, `README.md`, or
+  vignette that the plan forgets or gets wrong belongs here,** unless the scope asks for that
+  text or it would fail `R CMD check`; the author fixes it in the plan and doesn't defer it.
+  Dispositioned in `plan_review_response.md`; **never blocks convergence or forces another
+  round.**
 - **Pre-existing.** Reproduces identically on the unmodified base tree. Never blocks; record
   for criterion 14 disposition.
 - **No cosmetic items.** Do not report formatting nits, wording preferences, or internal
