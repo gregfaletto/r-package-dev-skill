@@ -92,6 +92,18 @@ aside because each option gives a subagent less to work from.
   the two found fewer of the serious faults than today's three. Skipping the pass when no
   package code changes was set aside too, because it found faults there that both reviewers had
   missed. Option B is untested.
+- 2026-12-27, gregfaletto/r-package-dev-skill#22 — adopted for stage 6 round 1: its three
+  reviewers start at effort level `high`, whatever level the session runs at. In a test with
+  Claude Opus 5.6, `medium` found too little. `max` found more, mostly in comments and tests,
+  and more of the serious faults too, but used far more.
+- 2026-12-27, gregfaletto/r-package-dev-skill#22 — the rest of that issue. Set aside without a
+  test. Option B hands some of the sentinel's checks to the other reviewers and skips the rest
+  on some changes, and both lost faults in the test of option A. The prompt audit's remaining
+  trims (such as splitting `cran-gate.md`, shortening step 8 of `post-exec-reviewer.md`, or
+  reading `object-systems.md` only when classes change) would probably save little: the
+  first-round reviewers read none of these files, and a shorter reading list saved the sentinel
+  too little. Lower effort or a cheaper model for the other passes is untested, so they stay as
+  they are.
 
 ## Reading imports from `NAMESPACE`
 
