@@ -217,8 +217,8 @@ Round 1 spawns **two independent first-round reviewers** in parallel per
 **[references/subagents/first-round-reviewer.md](references/subagents/first-round-reviewer.md)**,
 alongside the **drift sentinel** post-implementation pass. All three read the diff directly —
 never via the author's summary — and the first-round pair receives only its brief, the diff,
-and the methodology document (no plan, profile, or other skill files). Later rounds (delta
-rounds 2–3) use
+and the methodology document (no plan, profile, or other skill files). If the tool that starts
+them takes an effort level, start all three at `high`. Later rounds (delta rounds 2–3) use
 **[references/subagents/post-exec-reviewer.md](references/subagents/post-exec-reviewer.md)**.
 
 The sentinel's `Verdict: BLOCKED` gates the **push**, not the commit — you (or an opt-in
