@@ -214,9 +214,10 @@ Every PR must leave the package CRAN-ready.
 If the change claims zero behavior change, run the base-and-head comparison in
 [references/cran-gate.md](references/cran-gate.md#differential-verification-for-behavior-preserving-refactors)
 § "Differential verification for behavior-preserving refactors". If it adds or modifies a
-`plot()` method or a vignette figure, do
+`plot()` method, a plotting helper, or a vignette figure, do
 [§ "Visual plot inspection"](references/cran-gate.md#visual-plot-inspection). Fix what they
-turn up before stage 6, and record what you ran and what it showed in the plan.
+turn up, commit it, and re-run the gate before stage 6. Record what you ran and what it showed
+in the plan.
 
 ### 6. Review the implementation
 

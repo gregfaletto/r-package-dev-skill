@@ -86,8 +86,9 @@ a subdirectory and has its own mandatory flags, both of which are in the profile
 At the end of this gate, run the conditional checks when the change calls for them:
 [Differential verification for behavior-preserving refactors](#differential-verification-for-behavior-preserving-refactors)
 when the change claims zero behavior change, and
-[Visual plot inspection](#visual-plot-inspection) when it adds or modifies a `plot()` method
-or vignette figure.
+[Visual plot inspection](#visual-plot-inspection) when it adds or modifies a `plot()` method,
+a plotting helper, or a vignette figure. When you re-run the gate, repeat them only if a
+commit since their last run touched the code or the figures they cover.
 
 ### Why `error_on = "note"`, and not `args = "--as-cran"`
 
@@ -704,11 +705,11 @@ past line-by-line review. Compare base and head empirically:
 
 ### Visual plot inspection
 
-When a PR adds or modifies a `plot()` method or vignette figure, `expect_no_error()` does not
-verify what the user sees. Render the affected plot(s) to PNG in `<scratch>/` (via
-`grDevices::png()` / `dev.off()` or `ggplot2::ggsave()`), inspect the rendered image directly
-for clipped labels, overlapping legends, inverted CI bands, or broken axis scales, and delete
-the scratch PNGs before finishing.
+When a PR adds or modifies a `plot()` method, a plotting helper, or a vignette figure,
+`expect_no_error()` does not verify what the user sees. Render the affected plot(s) to PNG in
+`<scratch>/` (via `grDevices::png()` / `dev.off()` or `ggplot2::ggsave()`), inspect the
+rendered image directly for clipped labels, overlapping legends, inverted CI bands, or broken
+axis scales, and delete the scratch PNGs before finishing.
 
 ### Fixture anti-patterns
 
