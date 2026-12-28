@@ -246,7 +246,9 @@ state for the rest of the review.
 
 Then run the gate **in the order and with the invocations `cran-gate.md` § "The per-PR CRAN
 gate" specifies** — including *why* `error_on = "note"` rather than `args = "--as-cran"`,
-which is not a style preference.
+which is not a style preference. Step 2 runs the gate commands through `url_check()`; the
+conditional refactor and plot checks at the end of that section follow step 4's
+commits-under-review scoping rather than re-running on unchanged round-1 hunks.
 
 Capture every warning, error, and note. Then:
 
@@ -400,10 +402,10 @@ added):
   **Blocking**, except a change only in the call an error or warning shows, as when code moves
   into a helper: that is non-blocking.
 - **Visual plot check when plotting code changes.** When the commits under review add or
-  modify a `plot()` method or vignette figure, render and inspect the affected plot(s) per
-  `references/cran-gate.md` (search it for `Visual plot inspection`) rather than relying on
-  `expect_no_error()`. Broken or misleading rendering (inverted CI bands, broken axes, clipped
-  data or labels) is **Blocking**.
+  modify a `plot()` method, a plotting helper, or a vignette figure, render and inspect the
+  affected plot(s) per `references/cran-gate.md` (search it for `Visual plot inspection`)
+  rather than relying on `expect_no_error()`. Broken or misleading rendering (inverted CI
+  bands, broken axes, clipped data or labels) is **Blocking**.
 
 When you find an inconsistency, **write the trace out** — the executor needs your reasoning
 to fix it.
