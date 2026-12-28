@@ -83,6 +83,12 @@ Then from an R session at the repo root:
 The profile overrides the exact invocation where a repo differs — a generated package checks
 a subdirectory and has its own mandatory flags, both of which are in the profile's § 3.
 
+At the end of this gate, run the conditional checks when the change calls for them:
+[Differential verification for behavior-preserving refactors](#differential-verification-for-behavior-preserving-refactors)
+when the change claims zero behavior change, and
+[Visual plot inspection](#visual-plot-inspection) when it adds or modifies a `plot()` method
+or vignette figure.
+
 ### Why `error_on = "note"`, and not `args = "--as-cran"`
 
 Defaults in `devtools::check()` that are easy to get wrong, and that make the obvious
@@ -670,9 +676,11 @@ past line-by-line review. Compare base and head empirically:
 1. **Export the whole base and head trees** with `git archive` into separate directories under
    `<scratch>/` (e.g., `tree-base/` and `tree-head/`). Base is `git merge-base <target> HEAD`,
    where `<target>` is the branch the PR merges into; that branch's tip can carry other PRs'
-   changes. Never copy only `DESCRIPTION`, `NAMESPACE`, and `R/` — packages with compiled
-   `src/`, `data/`, `R/sysdata.rda`, or `inst/` will fail to load or silently miss assets.
-   Delete `tree-base/` and `tree-head/` before finishing.
+   changes. When running as the orchestrator, commit any pending edits first so `HEAD` matches
+   the working tree (`git archive` reads committed trees, not uncommitted files). Never copy
+   only `DESCRIPTION`, `NAMESPACE`, and `R/` — packages with compiled `src/`, `data/`,
+   `R/sysdata.rda`, or `inst/` will fail to load or silently miss assets. Delete `tree-base/`
+   and `tree-head/` before finishing.
 2. **Run base and head in two separate R processes**, calling `pkgload::load_all()` on each
    exported tree (or its `<pkg>/` subdirectory in a generated package), saving every probe
    result with `saveRDS()`, and comparing in a third process so namespaces cannot bleed across
