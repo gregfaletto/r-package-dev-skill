@@ -216,9 +216,11 @@ If the change claims zero behavior change, run the base-and-head comparison in
 [references/cran-gate.md](references/cran-gate.md#differential-verification-for-behavior-preserving-refactors)
 § "Differential verification for behavior-preserving refactors". If it adds or modifies a
 `plot()` method, a plotting helper, or a vignette figure, do
-[§ "Visual plot inspection"](references/cran-gate.md#visual-plot-inspection). Fix what they
-turn up, commit it, and re-run the gate before stage 6. Record what you ran and what it showed
-in the plan.
+[§ "Visual plot inspection"](references/cran-gate.md#visual-plot-inspection). Also time the
+suite once in CRAN mode (`NOT_CRAN=false`) per
+[§ "CRAN-mode test time"](references/cran-gate.md#cran-mode-test-time) and compare against
+the profile's § 2 baseline. Fix what they turn up, commit it, and re-run the gate before
+stage 6. Record what you ran and what it showed in the plan.
 
 ### 6. Review the implementation
 

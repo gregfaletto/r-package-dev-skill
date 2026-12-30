@@ -87,8 +87,41 @@ At the end of this gate, run the conditional checks when the change calls for th
 [Differential verification for behavior-preserving refactors](#differential-verification-for-behavior-preserving-refactors)
 when the change claims zero behavior change, and
 [Visual plot inspection](#visual-plot-inspection) when it adds or modifies a `plot()` method,
-a plotting helper, or a vignette figure. When you re-run the gate, repeat them only if a
-commit since their last run touched the code or the figures they cover.
+a plotting helper, or a vignette figure. Also run
+[CRAN-mode test time](#cran-mode-test-time) once per PR. When you re-run the gate, repeat
+these end-of-gate checks only if a commit since their last run touched the code, tests, or
+figures they cover.
+
+### CRAN-mode test time
+
+`devtools::test()` and `devtools::check()` both set `NOT_CRAN=true`, so their timings include
+tests that CRAN skips and hide CRAN-mode slowdowns. Run and time the suite once per PR as CRAN
+runs it, matching the worker count recorded in `.workflow/PROFILE.md` § 2 (a non-parallel suite
+runs `serial`; a parallel suite defaults to 2 workers, and for a specific count
+`options(Ncpus = N)` inside `-e` overrides any `Ncpus` in `.Rprofile`, whereas
+`TESTTHAT_CPUS=<N>` applies only when `getOption("Ncpus")` is unset):
+
+```bash
+time NOT_CRAN=false Rscript -e 'devtools::test()'
+```
+
+`NOT_CRAN` must be set to `false` explicitly (if unset, `devtools::test()` sets it to `true`),
+and `time` precedes the assignment so wall-clock duration is printed even under testthat
+reporters that omit `Duration:` (on a generated package, pass `<pkg>/` per the profile's § 3).
+
+- **Confirm `FAIL 0` and compare against the profile's § 2 CRAN-mode baseline** (same worker
+  count). If the suite is clearly slower, locate the slow files — including untouched files,
+  because a code change can slow existing tests (under `NOT_CRAN=false`,
+  `r <- as.data.frame(devtools::test()); sort(tapply(r$real, r$file, sum), decreasing = TRUE)`
+  ranks per-file `test_that()` time slowest-first, excluding top-level file setup, or time
+  individual files with `filter =`). Re-time `git merge-base <target> HEAD` (where `<target>`
+  is the branch the PR merges into) in your own `<scratch>/` directory via `git archive` (and
+  delete it after) only if the recorded baseline is missing or looks out of date; if you
+  re-time a missing or stale baseline as the orchestrator and `<target>` is the default branch,
+  update `.workflow/PROFILE.md` § 2.
+- **Before adding `skip_on_cran()`**, keep at least one quick check of the new behavior
+  running on CRAN: do not put a feature's only assertion behind `skip_on_cran()` so that
+  turning the feature off still passes in CRAN mode.
 
 ### Why `error_on = "note"`, and not `args = "--as-cran"`
 
@@ -538,7 +571,8 @@ unexplained `skip_on_os()` is indistinguishable from a bug someone gave up on.
 run**: it reads `NOT_CRAN`, which `devtools::test()`, `devtools::check()`, and
 `r-lib/actions/setup-r` all set (devtools 2.5.2 and r-lib actions v2, 2026-08-23), so a block
 you believe is skipped for being slow runs in the fast loop, in the gate, and on every CI job
-— it skips only under a *bare* `R CMD check`.
+— it skips only under a *bare* `R CMD check` or when `NOT_CRAN=false` is set explicitly for
+`devtools::test()` (see [§ CRAN-mode test time](#cran-mode-test-time)).
 
 ### If the repo has no CI and it should
 
