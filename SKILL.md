@@ -44,10 +44,11 @@ Before any work, in this order:
 1. **`.workflow/PROFILE.md`** in the current repo — the build/test/gate commands, the
    methodology authority, the conventions, the repo-specific gotchas, the public API.
    If it is missing, see [Bootstrapping a repo](#bootstrapping-a-repo) below.
-2. Any other `.workflow/` docs the profile names (typically prioritization/queue docs,
-   which stay repo-local by design).
-3. The repo's open issues, and whatever authority document the profile names
-   (a methodology paper, a spec, a reference implementation).
+2. The other `.workflow/` docs the profile names, when the task needs them. Read the
+   prioritization and queue docs, and the list of open issues, when choosing what to work on.
+3. The issue you are working on, and the parts of the authority document (a methodology
+   paper, a spec, a reference implementation) that the change touches. If you can't tell
+   which parts those are, read the whole document.
 
 **Then validate the profile, every session**:
 `Rscript <skill-root>/scripts/check-profile.R .workflow/PROFILE.md`. **`<skill-root>` is the
