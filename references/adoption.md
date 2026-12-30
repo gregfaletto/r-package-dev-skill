@@ -82,7 +82,7 @@ tell, and which wording works.
 | **Governance** (§ 1) | `cat CONTRIBUTING.md 2>/dev/null`; `gh api repos/:owner/:repo/branches/main/protection`. When unsure, leave the conservative default |
 | **CI** (§ 1) | `ls .github/workflows/`. A workflow that only deploys a site is **not** a checking gate — say which it is. Then `grep -n "error-on" .github/workflows/*.y*ml`: absent or `"warning"` means CI is a weaker bar than the local gate, and the profile says so rather than implying parity |
 | **Method-entry preconditions** (§ 9) | `grep -rl "\.check_for_" R/`. None → the sentinel's Check 2 runs in NOTE mode |
-| **Timings** (§ 2) | `time` the suite and the check. **Measure. Never estimate. Date the measurement.** |
+| **Timings** (§ 2) | `time` the suite (`devtools::test()` and `NOT_CRAN=false` CRAN mode, noting worker count) and the check. **Measure. Never estimate. Date the measurement.** |
 
 The object-system detectors, kept out of the table because table-cell escaping breaks the
 alternation for a raw-markdown reader:

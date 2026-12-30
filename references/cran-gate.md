@@ -87,8 +87,31 @@ At the end of this gate, run the conditional checks when the change calls for th
 [Differential verification for behavior-preserving refactors](#differential-verification-for-behavior-preserving-refactors)
 when the change claims zero behavior change, and
 [Visual plot inspection](#visual-plot-inspection) when it adds or modifies a `plot()` method,
-a plotting helper, or a vignette figure. When you re-run the gate, repeat them only if a
-commit since their last run touched the code or the figures they cover.
+a plotting helper, or a vignette figure. Also run
+[CRAN-mode test time](#cran-mode-test-time) once per PR. When you re-run the gate, repeat
+these end-of-gate checks only if a commit since their last run touched the code, tests, or
+figures they cover.
+
+### CRAN-mode test time
+
+`devtools::test()` and `devtools::check()` both set `NOT_CRAN=true`, so their timings include
+tests that CRAN skips and hide CRAN-mode slowdowns. Run the suite once per PR as CRAN runs it,
+using the same parallel worker count recorded in `.workflow/PROFILE.md` § 2:
+
+```bash
+NOT_CRAN=false Rscript -e 'devtools::test()'
+```
+
+`NOT_CRAN` must be set to `false` explicitly: if it is unset, `devtools::test()` sets it to
+`true` (on a generated package, pass the generated `<pkg>/` directory per the profile's § 3).
+
+- **Compare against the profile's § 2 CRAN-mode baseline** (matching worker count). If the
+  suite is clearly slower, time individual test files — including files the PR did not touch,
+  because a code change can slow existing tests. Re-time the base branch (in a `git archive`
+  scratch copy) only if the recorded baseline is missing or looks out of date.
+- **Before adding `skip_on_cran()`**, keep at least one quick check of the new behavior
+  running on CRAN: do not put a feature's only assertion behind `skip_on_cran()` so that
+  turning the feature off still passes in CRAN mode.
 
 ### Why `error_on = "note"`, and not `args = "--as-cran"`
 
@@ -538,7 +561,8 @@ unexplained `skip_on_os()` is indistinguishable from a bug someone gave up on.
 run**: it reads `NOT_CRAN`, which `devtools::test()`, `devtools::check()`, and
 `r-lib/actions/setup-r` all set (devtools 2.5.2 and r-lib actions v2, 2026-08-23), so a block
 you believe is skipped for being slow runs in the fast loop, in the gate, and on every CI job
-— it skips only under a *bare* `R CMD check`.
+— it skips only under a *bare* `R CMD check` or when `NOT_CRAN=false` is set explicitly (see
+[§ CRAN-mode test time](#cran-mode-test-time)).
 
 ### If the repo has no CI and it should
 

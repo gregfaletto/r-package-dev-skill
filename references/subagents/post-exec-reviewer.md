@@ -246,9 +246,11 @@ state for the rest of the review.
 
 Then run the gate **in the order and with the invocations `cran-gate.md` § "The per-PR CRAN
 gate" specifies** — including *why* `error_on = "note"` rather than `args = "--as-cran"`,
-which is not a style preference. Step 2 runs the gate commands through `url_check()`; the
-conditional refactor and plot checks at the end of that section follow step 4's
-commits-under-review scoping rather than re-running on unchanged round-1 hunks.
+which is not a style preference. Step 2 runs the gate commands through `url_check()`; stage 5
+owns the CRAN-mode test-time check (re-check it here only if a delta commit adds heavy tests
+or changes `skip_on_cran()`), and the conditional refactor and plot checks at the end of that
+section follow step 4's commits-under-review scoping rather than re-running on unchanged
+round-1 hunks.
 
 Capture every warning, error, and note. Then:
 

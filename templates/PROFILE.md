@@ -117,10 +117,11 @@ roxygen-generated. Fast loop:
 
     devtools::load_all()  →  devtools::test(filter = "…")  →  devtools::test()
 
-**Timings — measure them, and date the measurement.** `<filtered: …s; full test(): …; check():
-…>`, measured `<YYYY-MM-DD>`. A suite grows and the figure rots silently, so anything that
-runs the suite repeatedly — a mutation battery, a bisect, a before/after sweep — must be
-budgeted against a *current* measurement, not this line as written months ago.
+**Timings — measure them, and date the measurement.** `<filtered: …s; full test(): …;
+CRAN-mode test() (NOT_CRAN=false): … at N workers; check(): …>`, measured `<YYYY-MM-DD>`. A
+suite grows and the figure rots silently, so anything that runs the suite repeatedly — a
+mutation battery, a bisect, a before/after sweep, or stage 5's CRAN-mode test-time check —
+must be budgeted against a *current* measurement, not this line as written months ago.
 
 **Generated / literate package (litr or similar).** The single source of truth is
 `<source>.Rmd`; the package tree `<pkg>/**` and the site `docs/**` are **generated — never
