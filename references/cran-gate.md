@@ -95,20 +95,26 @@ figures they cover.
 ### CRAN-mode test time
 
 `devtools::test()` and `devtools::check()` both set `NOT_CRAN=true`, so their timings include
-tests that CRAN skips and hide CRAN-mode slowdowns. Run the suite once per PR as CRAN runs it,
-using the same parallel worker count recorded in `.workflow/PROFILE.md` § 2:
+tests that CRAN skips and hide CRAN-mode slowdowns. Run and time the suite once per PR as CRAN
+runs it, matching the worker count recorded in `.workflow/PROFILE.md` § 2 (`TESTTHAT_CPUS=<N>`
+or `options(Ncpus = N)` for parallel suites using a non-default count; `serial` otherwise):
 
 ```bash
-NOT_CRAN=false Rscript -e 'devtools::test()'
+time NOT_CRAN=false Rscript -e 'devtools::test()'
 ```
 
-`NOT_CRAN` must be set to `false` explicitly: if it is unset, `devtools::test()` sets it to
-`true` (on a generated package, pass the generated `<pkg>/` directory per the profile's § 3).
+`NOT_CRAN` must be set to `false` explicitly (if unset, `devtools::test()` sets it to `true`),
+and `time` precedes the assignment so wall-clock duration is printed even under testthat
+reporters that omit `Duration:` (on a generated package, pass `<pkg>/` per the profile's § 3).
 
-- **Compare against the profile's § 2 CRAN-mode baseline** (matching worker count). If the
-  suite is clearly slower, time individual test files — including files the PR did not touch,
-  because a code change can slow existing tests. Re-time the base branch (in a `git archive`
-  scratch copy) only if the recorded baseline is missing or looks out of date.
+- **Compare against the profile's § 2 CRAN-mode baseline** (same worker count). If the suite
+  is clearly slower, locate the slow files — including untouched files, because a code change
+  can slow existing tests (under `NOT_CRAN=false`, `r <- as.data.frame(devtools::test());
+  aggregate(real ~ file, r, sum)` ranks per-file `test_that()` time, excluding top-level file
+  setup, or time individual files with `filter =`). Re-time `git merge-base <target> HEAD` in
+  a `git archive` scratch copy (and delete it after) only if the recorded baseline is missing
+  or looks out of date; if you re-time a missing or stale baseline as the orchestrator, update
+  `.workflow/PROFILE.md` § 2.
 - **Before adding `skip_on_cran()`**, keep at least one quick check of the new behavior
   running on CRAN: do not put a feature's only assertion behind `skip_on_cran()` so that
   turning the feature off still passes in CRAN mode.
@@ -561,8 +567,8 @@ unexplained `skip_on_os()` is indistinguishable from a bug someone gave up on.
 run**: it reads `NOT_CRAN`, which `devtools::test()`, `devtools::check()`, and
 `r-lib/actions/setup-r` all set (devtools 2.5.2 and r-lib actions v2, 2026-08-23), so a block
 you believe is skipped for being slow runs in the fast loop, in the gate, and on every CI job
-— it skips only under a *bare* `R CMD check` or when `NOT_CRAN=false` is set explicitly (see
-[§ CRAN-mode test time](#cran-mode-test-time)).
+— it skips only under a *bare* `R CMD check` or when `NOT_CRAN=false` is set explicitly for
+`devtools::test()` (see [§ CRAN-mode test time](#cran-mode-test-time)).
 
 ### If the repo has no CI and it should
 
