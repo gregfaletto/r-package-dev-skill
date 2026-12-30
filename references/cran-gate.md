@@ -96,8 +96,10 @@ figures they cover.
 
 `devtools::test()` and `devtools::check()` both set `NOT_CRAN=true`, so their timings include
 tests that CRAN skips and hide CRAN-mode slowdowns. Run and time the suite once per PR as CRAN
-runs it, matching the worker count recorded in `.workflow/PROFILE.md` § 2 (`TESTTHAT_CPUS=<N>`
-or `options(Ncpus = N)` for parallel suites using a non-default count; `serial` otherwise):
+runs it, matching the worker count recorded in `.workflow/PROFILE.md` § 2 (a non-parallel suite
+runs `serial`; a parallel suite defaults to 2 workers, and for a specific count
+`options(Ncpus = N)` inside `-e` overrides any `Ncpus` in `.Rprofile`, whereas
+`TESTTHAT_CPUS=<N>` applies only when `getOption("Ncpus")` is unset):
 
 ```bash
 time NOT_CRAN=false Rscript -e 'devtools::test()'
@@ -107,14 +109,16 @@ time NOT_CRAN=false Rscript -e 'devtools::test()'
 and `time` precedes the assignment so wall-clock duration is printed even under testthat
 reporters that omit `Duration:` (on a generated package, pass `<pkg>/` per the profile's § 3).
 
-- **Compare against the profile's § 2 CRAN-mode baseline** (same worker count). If the suite
-  is clearly slower, locate the slow files — including untouched files, because a code change
-  can slow existing tests (under `NOT_CRAN=false`, `r <- as.data.frame(devtools::test());
-  aggregate(real ~ file, r, sum)` ranks per-file `test_that()` time, excluding top-level file
-  setup, or time individual files with `filter =`). Re-time `git merge-base <target> HEAD` in
-  a `git archive` scratch copy (and delete it after) only if the recorded baseline is missing
-  or looks out of date; if you re-time a missing or stale baseline as the orchestrator, update
-  `.workflow/PROFILE.md` § 2.
+- **Confirm `FAIL 0` and compare against the profile's § 2 CRAN-mode baseline** (same worker
+  count). If the suite is clearly slower, locate the slow files — including untouched files,
+  because a code change can slow existing tests (under `NOT_CRAN=false`,
+  `r <- as.data.frame(devtools::test()); sort(tapply(r$real, r$file, sum), decreasing = TRUE)`
+  ranks per-file `test_that()` time slowest-first, excluding top-level file setup, or time
+  individual files with `filter =`). Re-time `git merge-base <target> HEAD` (where `<target>`
+  is the branch the PR merges into) in your own `<scratch>/` directory via `git archive` (and
+  delete it after) only if the recorded baseline is missing or looks out of date; if you
+  re-time a missing or stale baseline as the orchestrator and `<target>` is the default branch,
+  update `.workflow/PROFILE.md` § 2.
 - **Before adding `skip_on_cran()`**, keep at least one quick check of the new behavior
   running on CRAN: do not put a feature's only assertion behind `skip_on_cran()` so that
   turning the feature off still passes in CRAN mode.
