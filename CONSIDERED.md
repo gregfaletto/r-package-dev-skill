@@ -150,3 +150,14 @@ only save one short file now and then, while ten places in the skill would have 
 exception.
 
 - 2026-12-26, gregfaletto/r-package-dev-skill#22
+
+## Unusual-data and property-based checks in first-round review
+
+Add a general instruction to `references/subagents/first-round-reviewer.md` telling first-round
+reviewers to test numerical changes on valid data unlike the tests (larger, longer, or with very
+different values), or to state properties the result must satisfy and try to break them, or to
+pair a spec-first reviewer with an unusual-data reviewer. Set aside after testing: none of the
+candidate wordings was shown to help over the unchanged minimal brief. Reopen if unchanged
+Claude reviewers miss a fault of this kind on a second PR.
+
+- 2026-12-30, gregfaletto/r-package-dev-skill#43
