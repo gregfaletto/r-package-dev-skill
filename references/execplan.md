@@ -720,8 +720,8 @@ would have caught the defect that shipped.
 
     **At cleanup, an entry still `Unanswered` is a deferred item like any other** and takes
     criterion 14's (a)/(b)/(c). That is the way out of asking into a void across cycles: a
-    question filed as an issue is one the next cycle meets among the repo's open issues, at
-    the start of the session, instead of re-asking it.
+    question filed as an issue is one a later session meets among the repo's open issues when
+    choosing what to work on, instead of re-asking it.
 
     Nine questions across two runs went unanswered, and every one vanished into chat
     scrollback. The two that would have bounded the work were the two asked more than once — a
